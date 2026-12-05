@@ -685,6 +685,55 @@
   /* 잔액 숨김: 항목별 잔액도 가림 */
   body.lg-hide-amt .lg-item-balance { font-size: 0; letter-spacing: 0; }
   body.lg-hide-amt .lg-item-balance::after { content: "•••••"; font-size: 17px; font-weight: 700; color: var(--ink); }
+  /* ===== 기록 현황 · 하트캐시 (픽셀 느낌) ===== */
+  @font-face { font-family: 'Galmuri11'; src: url('./galmuri11-sub.woff2') format('woff2'); font-display: swap; }
+  .lg-hero-btn { position: absolute; z-index: 2; right: -4px; bottom: -6px; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; line-height: 0; }
+  .lg-hero-btn .lg-hero-char { position: static; display: block; right: auto; bottom: auto; pointer-events: none; }
+  .lg-hero-bang { position: absolute; left: 8px; top: 26px; min-width: 16px; height: 20px; padding: 0 3px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font: 700 13px/1 'Galmuri11','Noto Sans KR',sans-serif; background: var(--surface); color: var(--ink); box-shadow: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink); margin: 2px; }
+  .lg-hero-bang.hidden { display: none; }
+  html.lgs-lock, html.lgs-lock body { overflow: hidden; }
+  .lgs { position: fixed; inset: 0; z-index: 900; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+  .lgs.hidden { display: none; }
+  .lgs-top { display: flex; align-items: center; gap: 4px; padding: 10px 12px; }
+  .lgs-back { width: 40px; height: 40px; border: 0; background: transparent; color: var(--ink); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+  .lgs-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .lgs-body { flex: 1; overflow-y: auto; padding: 4px 16px calc(28px + env(safe-area-inset-bottom)); max-width: 560px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+  .lgs-px { font-family: 'Galmuri11','Noto Sans KR',sans-serif; background: var(--tile); color: var(--ink); box-shadow: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink); margin: 2px; }
+  .lgs-stage { position: relative; background: var(--surface); border-radius: 24px; padding: 14px 16px 18px; display: flex; flex-direction: column; align-items: center; }
+  .lgs-chip { position: absolute; top: 16px; right: 18px; width: 72px; height: 24px; box-sizing: border-box; padding: 0 8px 0 6px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .lgs-chip-ic { display: flex; width: 16px; height: 16px; } .lgs-chip-ic svg, .lgs-coin svg { width: 100%; height: 100%; display: block; }
+  .lgs-chip b { font-weight: 400; font-variant-numeric: tabular-nums; }
+  .lgs-char { height: 210px; width: auto; image-rendering: pixelated; margin-top: 18px; margin-bottom: -2px; position: relative; z-index: 1; pointer-events: none; }
+  .lgs-msg { width: calc(100% - 8px); text-align: left; border: 0; padding: 12px 14px; font-size: 14px; line-height: 1.65; min-height: 74px; box-sizing: border-box; position: relative; z-index: 2; white-space: pre-line; word-break: keep-all; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .lgs-arrow { position: absolute; right: 10px; bottom: 6px; font-style: normal; font-size: 10px; animation: lgsBlink .9s steps(2, end) infinite; }
+  .lgs-arrow.hidden, .lgs-coinrow.hidden, .lgs-phrase.hidden, .lgs-ns.hidden { display: none; }
+  @keyframes lgsBlink { 50% { opacity: 0; } }
+  .lgs-coinrow { width: calc(100% - 8px); display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .lgs-coin { width: 44px; height: 44px; flex: none; display: block; }
+  .lgs-phrase { flex: 1; padding: 10px 12px; font-size: 13px; line-height: 1.6; white-space: pre-line; word-break: keep-all; min-height: 48px; box-sizing: border-box; }
+  .lgs-coin.pop, .lgs-phrase.pop, #lgsCash.pop { animation: lgsPop .4s steps(4, end); }
+  @keyframes lgsPop { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+  .lgs-ns { display: block; width: 100%; margin: 12px 0 0; padding: 14px; border: 0; border-radius: 16px; background: var(--ink); color: var(--surface); font: inherit; font-size: 14px; font-weight: 700; }
+  .lgs-ns.sub { background: transparent; color: var(--ink-soft); font-weight: 500; padding: 8px; font-size: 13px; }
+  .lgs-card { background: var(--surface); border-radius: 24px; padding: 18px 16px 16px; margin-top: 14px; }
+  .lgs-sum { display: flex; justify-content: space-between; align-items: flex-end; margin: 0 2px 14px; }
+  .lgs-sum-l { font-size: 13px; color: var(--ink-soft); }
+  .lgs-big { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; } .lgs-big.zero { color: var(--ink-soft); }
+  .lgs-big small { font-size: 18px; font-weight: 700; color: var(--ink-soft); margin-left: 4px; letter-spacing: 0; }
+  .lgs-sum-r { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; font-size: 12px; color: var(--ink-soft); } .lgs-sum-r b { color: var(--ink); font-weight: 700; }
+  .lgs-dow, .lgs-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .lgs-dow { margin-bottom: 6px; font-size: 11px; color: var(--ink-soft); text-align: center; }
+  .lgs-cell { position: relative; aspect-ratio: 1; border: 0; padding: 0; border-radius: 9px; background: var(--tile); color: var(--ink-soft); font: inherit; -webkit-tap-highlight-color: transparent; }
+  .lgs-num { position: absolute; left: 5px; top: 3px; font-size: 10px; line-height: 1.2; font-weight: 600; }
+  .lgs-cell.rec { background: var(--green-ink); color: #fff; }
+  .lgs-cell.ns { background: #E8B23A; color: #3A2A00; }
+  .lgs-cell.forgive { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink-soft); border-radius: 9px; }
+  .lgs-cell.future { opacity: .4; }
+  .lgs-cell.today .lgs-num { font-weight: 800; color: inherit; }
+  .lgs-cell.today::after { content: "오늘"; position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 9px; font-weight: 700; color: inherit; }
+  .lgs-cell.today:not(.rec):not(.ns) { color: var(--ink); }
+  .lgs-cell.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
+  :root[data-theme="dark"] .lgs-cell.rec { color: #06281B; }
 </style>
 </head>
 <body>
@@ -775,7 +824,7 @@
     <div class="lg-total-panel">
       <div class="lg-total-label">전체 잔액</div>
       <div id="totalValue" class="lg-total-value">0원</div>
-      <img class="lg-hero-char" src="./char.png" alt="" />
+      <button type="button" class="lg-hero-btn" id="heroCharBtn" aria-label="기록 현황 열기"><img class="lg-hero-char" src="./char.png" alt="" /><span class="lg-hero-bang hidden" id="heroBang" aria-hidden="true">!</span></button>
     </div>
 
     <div class="lg-tabbar">
@@ -1893,7 +1942,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
   document.getElementById("guestWarnClose").onclick = () => { guestWarnDismissed = true; document.getElementById("guestWarn").classList.add("hidden"); };
   document.getElementById("backupCloseBtn").onclick = () => backupModal.classList.add("hidden");
   document.getElementById("backupJsonBtn").onclick = async () => {
-    const payload = { app: "household-ledger", version: 1, exportedAt: new Date().toISOString(), items: state.items, transactions: state.transactions };
+    const payload = { app: "household-ledger", version: 1, exportedAt: new Date().toISOString(), items: state.items, transactions: state.transactions, coins: state.coins || {}, noSpend: state.noSpend || [], coinSpent: state.coinSpent || 0 };
     const ok = await saveFileToDevice("잔액관리가계부_백업_" + stamp() + ".json", "application/json", JSON.stringify(payload, null, 2));
     if (ok) backupNote("백업 파일을 만들었어요. 안전한 곳(드라이브 등)에 보관해두세요.", true);
   };
@@ -1921,7 +1970,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
       if (!names.has(t.item)) { names.add(t.item); items.push({ name: t.item, initialBalance: 0, color: palColor(items.length) }); }
       txs.push({ id: typeof t.id === "string" ? t.id : makeId(), item: t.item, type: t.type, amount: t.amount, memo: typeof t.memo === "string" ? t.memo.slice(0, 20) : "", date: t.date, createdAt: Number.isFinite(t.createdAt) ? t.createdAt : Date.now() });
     }
-    return { items, transactions: txs };
+    return { items, transactions: txs, ...lgCleanExtra(raw) };
   }
   backupFileInput.onchange = async () => {
     const file = backupFileInput.files && backupFileInput.files[0];
@@ -1931,7 +1980,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     if (!data) { backupNote("이 앱에서 만든 백업 파일이 아니에요. 파일을 다시 확인해주세요."); return; }
     const msg = "항목 " + data.items.length + "개, 내역 " + data.transactions.length + "건을 불러와요.\n현재 기록은 모두 이 내용으로 바뀝니다. 계속할까요?";
     if (!(await lgConfirm(msg, { ok: "불러오기" }))) return;
-    state = { items: data.items, transactions: data.transactions };
+    state = { items: data.items, transactions: data.transactions, coins: data.coins, noSpend: data.noSpend, coinSpent: data.coinSpent };
     openItem = null; editingTxId = null; editingItemName = null;
     await saveState();
     await lgSaveCloudNow();
@@ -1960,6 +2009,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
           items: Array.isArray(parsed.items) ? parsed.items : [],
           transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
           updatedAt: Number(parsed.updatedAt) || 0,
+          ...lgCleanExtra(parsed),
         };
       }
     } catch (e) {}
@@ -2459,7 +2509,15 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
       };
     });
     document.querySelectorAll("[data-del]").forEach((el) => {
-      el.onclick = (e) => { e.stopPropagation(); deleteTransaction(el.getAttribute("data-del")); };
+      el.onclick = (e) => {
+        e.stopPropagation();
+        const id = el.getAttribute("data-del");
+        const t = state.transactions.find((x) => x.id === id);
+        if (!t) return;
+        const pos = t.type === "adjust" ? t.amount >= 0 : t.type === "in";
+        const label = formatDateLabel(t.date) + " · " + (t.memo ? t.memo + " · " : "") + (pos ? "+" : "-") + formatWon(Math.abs(t.amount));
+        lgConfirm("이 기록을 삭제할까요?", { ok: "삭제", danger: true, sub: label }).then((yes) => { if (yes) deleteTransaction(id); });
+      };
     });
     document.querySelectorAll("[data-remove]").forEach((el) => {
       el.onclick = () => { const nm = el.getAttribute("data-remove"); lgConfirm(nm + " 항목을 삭제할까요? 관련 거래 내역도 함께 삭제돼요.", { ok: "삭제", danger: true }).then((yes) => { if (yes) removeItem(nm); }); };
@@ -2648,6 +2706,271 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
   renderAccountPanel();
   render();
   initFirebase();
+  /* ===================== 연속 기록 · 하트캐시 · 기록 현황 ===================== */
+  function lgCleanExtra(p) {
+    var o = (p && p.coins && typeof p.coins === "object" && !Array.isArray(p.coins)) ? p.coins : {}, c = {};
+    Object.keys(o).forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isInteger(o[k]) && o[k] >= -1 && o[k] < 1000) c[k] = o[k]; });
+    var ns = Array.isArray(p && p.noSpend) ? p.noSpend.filter(function (d, i, a) { return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && a.indexOf(d) === i; }) : [];
+    return { coins: c, noSpend: ns, coinSpent: (p && Number.isFinite(p.coinSpent) && p.coinSpent > 0) ? Math.floor(p.coinSpent) : 0 };
+  }
+  (function lgStreakFeature() {
+    var UIKEY = "household-ledger-ui-v1";
+    var COIN_C = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="1" height="1" fill="#B5677F"/><rect x="6" y="1" width="1" height="1" fill="#B5677F"/><rect x="7" y="1" width="1" height="1" fill="#B5677F"/><rect x="8" y="1" width="1" height="1" fill="#B5677F"/><rect x="9" y="1" width="1" height="1" fill="#B5677F"/><rect x="10" y="1" width="1" height="1" fill="#B5677F"/><rect x="3" y="2" width="1" height="1" fill="#B5677F"/><rect x="4" y="2" width="1" height="1" fill="#B5677F"/><rect x="5" y="2" width="1" height="1" fill="#E391A7"/><rect x="6" y="2" width="1" height="1" fill="#E391A7"/><rect x="7" y="2" width="1" height="1" fill="#E391A7"/><rect x="8" y="2" width="1" height="1" fill="#E391A7"/><rect x="9" y="2" width="1" height="1" fill="#E391A7"/><rect x="10" y="2" width="1" height="1" fill="#E391A7"/><rect x="11" y="2" width="1" height="1" fill="#B5677F"/><rect x="12" y="2" width="1" height="1" fill="#B5677F"/><rect x="2" y="3" width="1" height="1" fill="#B5677F"/><rect x="3" y="3" width="1" height="1" fill="#B5677F"/><rect x="4" y="3" width="1" height="1" fill="#E391A7"/><rect x="5" y="3" width="1" height="1" fill="#E391A7"/><rect x="6" y="3" width="1" height="1" fill="#F6D6DD"/><rect x="7" y="3" width="1" height="1" fill="#F6D6DD"/><rect x="8" y="3" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="3" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="3" width="1" height="1" fill="#E391A7"/><rect x="11" y="3" width="1" height="1" fill="#E391A7"/><rect x="12" y="3" width="1" height="1" fill="#B5677F"/><rect x="13" y="3" width="1" height="1" fill="#B5677F"/><rect x="2" y="4" width="1" height="1" fill="#B5677F"/><rect x="3" y="4" width="1" height="1" fill="#E391A7"/><rect x="4" y="4" width="1" height="1" fill="#E391A7"/><rect x="5" y="4" width="1" height="1" fill="#B5677F"/><rect x="6" y="4" width="1" height="1" fill="#B5677F"/><rect x="7" y="4" width="1" height="1" fill="#F6D6DD"/><rect x="8" y="4" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="4" width="1" height="1" fill="#B5677F"/><rect x="10" y="4" width="1" height="1" fill="#B5677F"/><rect x="11" y="4" width="1" height="1" fill="#E391A7"/><rect x="12" y="4" width="1" height="1" fill="#E391A7"/><rect x="13" y="4" width="1" height="1" fill="#B5677F"/><rect x="1" y="5" width="1" height="1" fill="#B5677F"/><rect x="2" y="5" width="1" height="1" fill="#E391A7"/><rect x="3" y="5" width="1" height="1" fill="#E391A7"/><rect x="4" y="5" width="1" height="1" fill="#B5677F"/><rect x="5" y="5" width="1" height="1" fill="#F6D6DD"/><rect x="6" y="5" width="1" height="1" fill="#F7BFCB"/><rect x="7" y="5" width="1" height="1" fill="#B5677F"/><rect x="8" y="5" width="1" height="1" fill="#B5677F"/><rect x="9" y="5" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="5" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="5" width="1" height="1" fill="#B5677F"/><rect x="12" y="5" width="1" height="1" fill="#E391A7"/><rect x="13" y="5" width="1" height="1" fill="#E391A7"/><rect x="14" y="5" width="1" height="1" fill="#B5677F"/><rect x="1" y="6" width="1" height="1" fill="#B5677F"/><rect x="2" y="6" width="1" height="1" fill="#E391A7"/><rect x="3" y="6" width="1" height="1" fill="#F6D6DD"/><rect x="4" y="6" width="1" height="1" fill="#B5677F"/><rect x="5" y="6" width="1" height="1" fill="#F7BFCB"/><rect x="6" y="6" width="1" height="1" fill="#F7BFCB"/><rect x="7" y="6" width="1" height="1" fill="#F7BFCB"/><rect x="8" y="6" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="6" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="6" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="6" width="1" height="1" fill="#B5677F"/><rect x="12" y="6" width="1" height="1" fill="#F7BFCB"/><rect x="13" y="6" width="1" height="1" fill="#E391A7"/><rect x="14" y="6" width="1" height="1" fill="#B5677F"/><rect x="1" y="7" width="1" height="1" fill="#B5677F"/><rect x="2" y="7" width="1" height="1" fill="#E391A7"/><rect x="3" y="7" width="1" height="1" fill="#F6D6DD"/><rect x="4" y="7" width="1" height="1" fill="#F6D6DD"/><rect x="5" y="7" width="1" height="1" fill="#F7BFCB"/><rect x="6" y="7" width="1" height="1" fill="#F7BFCB"/><rect x="7" y="7" width="1" height="1" fill="#F7BFCB"/><rect x="8" y="7" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="7" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="7" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="7" width="1" height="1" fill="#F7BFCB"/><rect x="12" y="7" width="1" height="1" fill="#F7BFCB"/><rect x="13" y="7" width="1" height="1" fill="#E391A7"/><rect x="14" y="7" width="1" height="1" fill="#B5677F"/><rect x="1" y="8" width="1" height="1" fill="#B5677F"/><rect x="2" y="8" width="1" height="1" fill="#E391A7"/><rect x="3" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="4" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="5" y="8" width="1" height="1" fill="#B5677F"/><rect x="6" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="7" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="8" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="8" width="1" height="1" fill="#B5677F"/><rect x="11" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="12" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="13" y="8" width="1" height="1" fill="#E391A7"/><rect x="14" y="8" width="1" height="1" fill="#B5677F"/><rect x="1" y="9" width="1" height="1" fill="#B5677F"/><rect x="2" y="9" width="1" height="1" fill="#E391A7"/><rect x="3" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="4" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="5" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="6" y="9" width="1" height="1" fill="#B5677F"/><rect x="7" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="8" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="9" width="1" height="1" fill="#B5677F"/><rect x="10" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="12" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="13" y="9" width="1" height="1" fill="#E391A7"/><rect x="14" y="9" width="1" height="1" fill="#B5677F"/><rect x="1" y="10" width="1" height="1" fill="#B5677F"/><rect x="2" y="10" width="1" height="1" fill="#E391A7"/><rect x="3" y="10" width="1" height="1" fill="#E391A7"/><rect x="4" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="5" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="6" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="7" y="10" width="1" height="1" fill="#B5677F"/><rect x="8" y="10" width="1" height="1" fill="#B5677F"/><rect x="9" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="12" y="10" width="1" height="1" fill="#E391A7"/><rect x="13" y="10" width="1" height="1" fill="#E391A7"/><rect x="14" y="10" width="1" height="1" fill="#B5677F"/><rect x="2" y="11" width="1" height="1" fill="#B5677F"/><rect x="3" y="11" width="1" height="1" fill="#E391A7"/><rect x="4" y="11" width="1" height="1" fill="#E391A7"/><rect x="5" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="6" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="7" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="8" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="11" width="1" height="1" fill="#E391A7"/><rect x="12" y="11" width="1" height="1" fill="#E391A7"/><rect x="13" y="11" width="1" height="1" fill="#B5677F"/><rect x="2" y="12" width="1" height="1" fill="#B5677F"/><rect x="3" y="12" width="1" height="1" fill="#B5677F"/><rect x="4" y="12" width="1" height="1" fill="#E391A7"/><rect x="5" y="12" width="1" height="1" fill="#E391A7"/><rect x="6" y="12" width="1" height="1" fill="#F7BFCB"/><rect x="7" y="12" width="1" height="1" fill="#F7BFCB"/><rect x="8" y="12" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="12" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="12" width="1" height="1" fill="#E391A7"/><rect x="11" y="12" width="1" height="1" fill="#E391A7"/><rect x="12" y="12" width="1" height="1" fill="#B5677F"/><rect x="13" y="12" width="1" height="1" fill="#B5677F"/><rect x="3" y="13" width="1" height="1" fill="#B5677F"/><rect x="4" y="13" width="1" height="1" fill="#B5677F"/><rect x="5" y="13" width="1" height="1" fill="#E391A7"/><rect x="6" y="13" width="1" height="1" fill="#E391A7"/><rect x="7" y="13" width="1" height="1" fill="#E391A7"/><rect x="8" y="13" width="1" height="1" fill="#E391A7"/><rect x="9" y="13" width="1" height="1" fill="#E391A7"/><rect x="10" y="13" width="1" height="1" fill="#E391A7"/><rect x="11" y="13" width="1" height="1" fill="#B5677F"/><rect x="12" y="13" width="1" height="1" fill="#B5677F"/><rect x="5" y="14" width="1" height="1" fill="#B5677F"/><rect x="6" y="14" width="1" height="1" fill="#B5677F"/><rect x="7" y="14" width="1" height="1" fill="#B5677F"/><rect x="8" y="14" width="1" height="1" fill="#B5677F"/><rect x="9" y="14" width="1" height="1" fill="#B5677F"/><rect x="10" y="14" width="1" height="1" fill="#B5677F"/></svg>', COIN_O = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="1" height="1" fill="#FBE49A"/><rect x="5" y="1" width="1" height="1" fill="#B5677F"/><rect x="6" y="1" width="1" height="1" fill="#B5677F"/><rect x="7" y="1" width="1" height="1" fill="#B5677F"/><rect x="8" y="1" width="1" height="1" fill="#B5677F"/><rect x="9" y="1" width="1" height="1" fill="#B5677F"/><rect x="10" y="1" width="1" height="1" fill="#B5677F"/><rect x="14" y="1" width="1" height="1" fill="#FBE49A"/><rect x="0" y="2" width="1" height="1" fill="#FBE49A"/><rect x="1" y="2" width="1" height="1" fill="#FFFFFF"/><rect x="2" y="2" width="1" height="1" fill="#FBE49A"/><rect x="3" y="2" width="1" height="1" fill="#B5677F"/><rect x="4" y="2" width="1" height="1" fill="#B5677F"/><rect x="5" y="2" width="1" height="1" fill="#E391A7"/><rect x="6" y="2" width="1" height="1" fill="#E391A7"/><rect x="7" y="2" width="1" height="1" fill="#E391A7"/><rect x="8" y="2" width="1" height="1" fill="#E391A7"/><rect x="9" y="2" width="1" height="1" fill="#E391A7"/><rect x="10" y="2" width="1" height="1" fill="#E391A7"/><rect x="11" y="2" width="1" height="1" fill="#B5677F"/><rect x="12" y="2" width="1" height="1" fill="#B5677F"/><rect x="13" y="2" width="1" height="1" fill="#FBE49A"/><rect x="14" y="2" width="1" height="1" fill="#FFFFFF"/><rect x="15" y="2" width="1" height="1" fill="#FBE49A"/><rect x="1" y="3" width="1" height="1" fill="#FBE49A"/><rect x="2" y="3" width="1" height="1" fill="#B5677F"/><rect x="3" y="3" width="1" height="1" fill="#B5677F"/><rect x="4" y="3" width="1" height="1" fill="#E391A7"/><rect x="5" y="3" width="1" height="1" fill="#E391A7"/><rect x="6" y="3" width="1" height="1" fill="#F6D6DD"/><rect x="7" y="3" width="1" height="1" fill="#F6D6DD"/><rect x="8" y="3" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="3" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="3" width="1" height="1" fill="#E391A7"/><rect x="11" y="3" width="1" height="1" fill="#E391A7"/><rect x="12" y="3" width="1" height="1" fill="#B5677F"/><rect x="13" y="3" width="1" height="1" fill="#B5677F"/><rect x="14" y="3" width="1" height="1" fill="#FBE49A"/><rect x="2" y="4" width="1" height="1" fill="#B5677F"/><rect x="3" y="4" width="1" height="1" fill="#E391A7"/><rect x="4" y="4" width="1" height="1" fill="#E391A7"/><rect x="5" y="4" width="1" height="1" fill="#E5584F"/><rect x="6" y="4" width="1" height="1" fill="#E5584F"/><rect x="7" y="4" width="1" height="1" fill="#F6D6DD"/><rect x="8" y="4" width="1" height="1" fill="#E5584F"/><rect x="9" y="4" width="1" height="1" fill="#E5584F"/><rect x="10" y="4" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="4" width="1" height="1" fill="#E391A7"/><rect x="12" y="4" width="1" height="1" fill="#E391A7"/><rect x="13" y="4" width="1" height="1" fill="#B5677F"/><rect x="1" y="5" width="1" height="1" fill="#B5677F"/><rect x="2" y="5" width="1" height="1" fill="#E391A7"/><rect x="3" y="5" width="1" height="1" fill="#E391A7"/><rect x="4" y="5" width="1" height="1" fill="#E5584F"/><rect x="5" y="5" width="1" height="1" fill="#FFFFFF"/><rect x="6" y="5" width="1" height="1" fill="#E5584F"/><rect x="7" y="5" width="1" height="1" fill="#E5584F"/><rect x="8" y="5" width="1" height="1" fill="#E5584F"/><rect x="9" y="5" width="1" height="1" fill="#E5584F"/><rect x="10" y="5" width="1" height="1" fill="#E5584F"/><rect x="11" y="5" width="1" height="1" fill="#F7BFCB"/><rect x="12" y="5" width="1" height="1" fill="#E391A7"/><rect x="13" y="5" width="1" height="1" fill="#E391A7"/><rect x="14" y="5" width="1" height="1" fill="#B5677F"/><rect x="1" y="6" width="1" height="1" fill="#B5677F"/><rect x="2" y="6" width="1" height="1" fill="#E391A7"/><rect x="3" y="6" width="1" height="1" fill="#F6D6DD"/><rect x="4" y="6" width="1" height="1" fill="#E5584F"/><rect x="5" y="6" width="1" height="1" fill="#E5584F"/><rect x="6" y="6" width="1" height="1" fill="#E5584F"/><rect x="7" y="6" width="1" height="1" fill="#E5584F"/><rect x="8" y="6" width="1" height="1" fill="#E5584F"/><rect x="9" y="6" width="1" height="1" fill="#E5584F"/><rect x="10" y="6" width="1" height="1" fill="#E5584F"/><rect x="11" y="6" width="1" height="1" fill="#F7BFCB"/><rect x="12" y="6" width="1" height="1" fill="#F7BFCB"/><rect x="13" y="6" width="1" height="1" fill="#E391A7"/><rect x="14" y="6" width="1" height="1" fill="#B5677F"/><rect x="1" y="7" width="1" height="1" fill="#B5677F"/><rect x="2" y="7" width="1" height="1" fill="#E391A7"/><rect x="3" y="7" width="1" height="1" fill="#F6D6DD"/><rect x="4" y="7" width="1" height="1" fill="#F6D6DD"/><rect x="5" y="7" width="1" height="1" fill="#E5584F"/><rect x="6" y="7" width="1" height="1" fill="#E5584F"/><rect x="7" y="7" width="1" height="1" fill="#E5584F"/><rect x="8" y="7" width="1" height="1" fill="#E5584F"/><rect x="9" y="7" width="1" height="1" fill="#E5584F"/><rect x="10" y="7" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="7" width="1" height="1" fill="#F7BFCB"/><rect x="12" y="7" width="1" height="1" fill="#F7BFCB"/><rect x="13" y="7" width="1" height="1" fill="#E391A7"/><rect x="14" y="7" width="1" height="1" fill="#B5677F"/><rect x="1" y="8" width="1" height="1" fill="#B5677F"/><rect x="2" y="8" width="1" height="1" fill="#E391A7"/><rect x="3" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="4" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="5" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="6" y="8" width="1" height="1" fill="#E5584F"/><rect x="7" y="8" width="1" height="1" fill="#E5584F"/><rect x="8" y="8" width="1" height="1" fill="#E5584F"/><rect x="9" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="12" y="8" width="1" height="1" fill="#F7BFCB"/><rect x="13" y="8" width="1" height="1" fill="#E391A7"/><rect x="14" y="8" width="1" height="1" fill="#B5677F"/><rect x="1" y="9" width="1" height="1" fill="#B5677F"/><rect x="2" y="9" width="1" height="1" fill="#E391A7"/><rect x="3" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="4" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="5" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="6" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="7" y="9" width="1" height="1" fill="#E5584F"/><rect x="8" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="12" y="9" width="1" height="1" fill="#F7BFCB"/><rect x="13" y="9" width="1" height="1" fill="#E391A7"/><rect x="14" y="9" width="1" height="1" fill="#B5677F"/><rect x="1" y="10" width="1" height="1" fill="#B5677F"/><rect x="2" y="10" width="1" height="1" fill="#E391A7"/><rect x="3" y="10" width="1" height="1" fill="#E391A7"/><rect x="4" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="5" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="6" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="7" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="8" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="10" width="1" height="1" fill="#F7BFCB"/><rect x="12" y="10" width="1" height="1" fill="#E391A7"/><rect x="13" y="10" width="1" height="1" fill="#E391A7"/><rect x="14" y="10" width="1" height="1" fill="#B5677F"/><rect x="2" y="11" width="1" height="1" fill="#B5677F"/><rect x="3" y="11" width="1" height="1" fill="#E391A7"/><rect x="4" y="11" width="1" height="1" fill="#E391A7"/><rect x="5" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="6" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="7" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="8" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="11" width="1" height="1" fill="#F7BFCB"/><rect x="11" y="11" width="1" height="1" fill="#E391A7"/><rect x="12" y="11" width="1" height="1" fill="#E391A7"/><rect x="13" y="11" width="1" height="1" fill="#B5677F"/><rect x="2" y="12" width="1" height="1" fill="#B5677F"/><rect x="3" y="12" width="1" height="1" fill="#B5677F"/><rect x="4" y="12" width="1" height="1" fill="#E391A7"/><rect x="5" y="12" width="1" height="1" fill="#E391A7"/><rect x="6" y="12" width="1" height="1" fill="#F7BFCB"/><rect x="7" y="12" width="1" height="1" fill="#F7BFCB"/><rect x="8" y="12" width="1" height="1" fill="#F7BFCB"/><rect x="9" y="12" width="1" height="1" fill="#F7BFCB"/><rect x="10" y="12" width="1" height="1" fill="#E391A7"/><rect x="11" y="12" width="1" height="1" fill="#E391A7"/><rect x="12" y="12" width="1" height="1" fill="#B5677F"/><rect x="13" y="12" width="1" height="1" fill="#B5677F"/><rect x="14" y="12" width="1" height="1" fill="#FBE49A"/><rect x="3" y="13" width="1" height="1" fill="#B5677F"/><rect x="4" y="13" width="1" height="1" fill="#B5677F"/><rect x="5" y="13" width="1" height="1" fill="#E391A7"/><rect x="6" y="13" width="1" height="1" fill="#E391A7"/><rect x="7" y="13" width="1" height="1" fill="#E391A7"/><rect x="8" y="13" width="1" height="1" fill="#E391A7"/><rect x="9" y="13" width="1" height="1" fill="#E391A7"/><rect x="10" y="13" width="1" height="1" fill="#E391A7"/><rect x="11" y="13" width="1" height="1" fill="#B5677F"/><rect x="12" y="13" width="1" height="1" fill="#B5677F"/><rect x="13" y="13" width="1" height="1" fill="#FBE49A"/><rect x="14" y="13" width="1" height="1" fill="#FFFFFF"/><rect x="15" y="13" width="1" height="1" fill="#FBE49A"/><rect x="5" y="14" width="1" height="1" fill="#B5677F"/><rect x="6" y="14" width="1" height="1" fill="#B5677F"/><rect x="7" y="14" width="1" height="1" fill="#B5677F"/><rect x="8" y="14" width="1" height="1" fill="#B5677F"/><rect x="9" y="14" width="1" height="1" fill="#B5677F"/><rect x="10" y="14" width="1" height="1" fill="#B5677F"/><rect x="14" y="14" width="1" height="1" fill="#FBE49A"/></svg>';
+    var PHRASES = [
+      "작은 기록이 쌓이면\n어느새 든든한 여유가 돼요.", "오늘 남긴 한 줄이\n내일의 나를 도와요.", "꾸준함은\n가장 조용한 재테크예요.",
+      "기록하는 사람은\n이미 절반은 해낸 거예요.", "숫자를 아는 것만으로\n마음이 한결 가벼워져요.", "하루치 기록은\n하루치 자유예요.",
+      "쓰는 만큼 보여요.\n보이는 만큼 달라져요.", "오늘의 나는\n어제보다 한 칸 앞서요.", "쌓인 날들이\n당신을 믿어줘요.",
+      "아끼는 날도 쓰는 날도\n모두 내 돈 이야기예요.", "잘 쓴 돈은\n아낀 돈만큼 값져요.", "필요한 곳에 쓰면\n그건 낭비가 아니에요.",
+      "큰돈도\n작은 하루에서 시작돼요.", "돈은 쓰는 법을\n알 때 편안해져요.", "계획이 있으면\n지출도 무섭지 않아요.",
+      "영수증이 많아도\n마음은 흔들리지 않기!", "기록 한 줄에\n하트 동전 한 닢!"
+    ];
+    var MILE = { 3: "연속 3일이에요.", 7: "연속 7일이에요.\n한 주를 채웠어요.", 14: "연속 14일이에요.", 30: "연속 30일이에요.\n한 달을 채웠어요.", 50: "연속 50일이에요.", 100: "연속 100일이에요.\n대단해요." };
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function iso(dt) { return dt.getFullYear() + "-" + pad(dt.getMonth() + 1) + "-" + pad(dt.getDate()); }
+    function parse(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+    function addDays(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
+    function diffDays(a, b) { return Math.round((parse(b) - parse(a)) / 864e5); }
+    function ensure() {
+      if (!state.coins || typeof state.coins !== "object" || Array.isArray(state.coins)) state.coins = {};
+      if (!Array.isArray(state.noSpend)) state.noSpend = [];
+      if (!Number.isFinite(state.coinSpent)) state.coinSpent = 0;
+    }
+    function getUI() { try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); return u && typeof u === "object" ? u : {}; } catch (e) { return {}; } }
+    function setUI(u) { try { localStorage.setItem(UIKEY, JSON.stringify(u)); } catch (e) {} }
+    function phraseOf(idx) { return PHRASES[idx % PHRASES.length]; }
+    function cash() { ensure(); var n = 0; Object.keys(state.coins).forEach(function (k) { if (state.coins[k] >= 0) n++; }); return Math.max(0, n - state.coinSpent); }
+
+    /* 기록 계산: 하루 비면 연속이 끊기되, 바로 다음 날 기록하면 캐릭터가 한 번 넘어가 줘요(7일에 한 번까지) */
+    function calc() {
+      ensure();
+      var rec = {}, spent = {}, hasOut = {}, tx = state.transactions, today = todayISO(), i;
+      for (i = 0; i < tx.length; i++) {
+        var t = tx[i];
+        if (t.type === "in" || t.type === "out") { rec[t.date] = 1; if (t.type === "out") { hasOut[t.date] = 1; spent[t.date] = (spent[t.date] || 0) + t.amount; } }
+      }
+      var ns = {};
+      state.noSpend.forEach(function (d) { if (!hasOut[d]) { rec[d] = 1; ns[d] = 1; } });
+      var dates = Object.keys(rec).filter(function (d) { return d <= today; }).sort();
+      var out = { status: {}, streak: 0, total: dates.length, rec: rec, spent: spent, ns: ns, nsCount: 0 };
+      Object.keys(ns).forEach(function (d) { if (d <= today) out.nsCount++; });
+      if (!dates.length) return out;
+      var st = out.status, streak = 0, lastF = null;
+      for (var d = dates[0]; d <= today; d = addDays(d, 1)) {
+        if (rec[d]) { st[d] = "rec"; streak++; continue; }
+        if (d === today) continue;
+        var prev = st[addDays(d, -1)], okF = prev === "rec" && (!lastF || diffDays(lastF, d) >= 7);
+        if (okF && rec[addDays(d, 1)]) { st[d] = "forgive"; lastF = d; continue; }
+        if (okF && addDays(d, 1) === today) { st[d] = "pending"; continue; }
+        st[d] = "miss"; streak = 0;
+      }
+      out.streak = streak;
+      return out;
+    }
+    function avgOthers(c) {
+      var today = todayISO(), sum = 0, n = 0;
+      Object.keys(c.rec).forEach(function (d) { if (d !== today && d < today) { n++; sum += c.spent[d] || 0; } });
+      return n ? Math.round(sum / n) : null;
+    }
+    function won(n) { return Math.round(n).toLocaleString("ko-KR") + "원"; }
+
+    /* 오늘 기록이 생겼을 때: 첫 기록이면 동전(봐줌/끊김이면 없음), 아니면 금액만 갱신 */
+    function onToday() {
+      ensure();
+      var today = todayISO(), ui = getUI(), c = calc();
+      if (state.coins[today] === undefined) {
+        var y = c.status[addDays(today, -1)], kind = "record";
+        if (y === "forgive") kind = "forgive"; else if (y === "miss" && c.total > 1) kind = "broken";
+        state.coins[today] = kind === "record" ? Math.floor(Math.random() * PHRASES.length) : -1;
+        ui.evt = { kind: kind, date: today };
+        saveState();
+      } else if (!(ui.evt && ui.evt.date === today && !ui.evt.viewed)) {
+        ui.evt = { kind: "again", date: today };
+      }
+      ui.badge = true; setUI(ui);
+    }
+    function markBadge() { var u = getUI(); u.badge = true; setUI(u); }
+    function refreshBang() { var el = document.getElementById("heroBang"); if (el) el.classList.toggle("hidden", !getUI().badge); }
+
+    var _add = addTransaction;
+    addTransaction = function (item, type, amount, memo, date) {
+      _add.apply(this, arguments);
+      try { if (type !== "adjust" && (date || todayISO()) === todayISO()) onToday(); } catch (e) {}
+      refreshBang();
+    };
+    var _del = deleteTransaction;
+    deleteTransaction = function (id) {
+      var t = state.transactions.find(function (x) { return x.id === id; }), isToday = t && t.date === todayISO() && t.type !== "adjust";
+      _del.apply(this, arguments);
+      if (isToday) markBadge();
+      refreshBang();
+    };
+    var _edit = editTransaction;
+    editTransaction = function (id, newDate) {
+      var t = state.transactions.find(function (x) { return x.id === id; }), today = todayISO(), hit = t && (t.date === today || newDate === today) && t.type !== "adjust";
+      _edit.apply(this, arguments);
+      if (hit) markBadge();
+      refreshBang();
+    };
+    var _render = render;
+    render = function () { var r = _render.apply(this, arguments); try { if (!state.transactions.length && !(state.noSpend && state.noSpend.length)) { var u = getUI(); if (u.badge || u.evt) { u.badge = false; u.evt = null; setUI(u); } } refreshBang(); } catch (e) {} return r; };
+
+    /* ---------- 화면 ---------- */
+    var ov = null, isOpen = false, sel = null, tw = null, timers = [], pages = [], pi = 0, full = "", coinAtEnd = false, coinPlayed = false, shownCash = 0;
+    var REDUCE = false; try { REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    function $(id) { return document.getElementById(id); }
+    function clearT() { if (tw) { clearInterval(tw); tw = null; } timers.forEach(clearTimeout); timers = []; }
+    function build() {
+      ov = document.createElement("div"); ov.id = "lgStatus"; ov.className = "lgs hidden"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "기록 현황");
+      ov.innerHTML = '<div class="lgs-top"><button type="button" class="lgs-back" id="lgsBack" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="lgs-title">기록 현황</div></div>' +
+        '<div class="lgs-body"><div class="lgs-stage">' +
+        '<div class="lgs-chip lgs-px" id="lgsChip" role="img"><span class="lgs-chip-ic">' + COIN_C + '</span><b id="lgsCash">0</b></div>' +
+        '<img class="lgs-char" src="./char.png" alt="" />' +
+        '<button type="button" class="lgs-msg lgs-px" id="lgsMsg"><span id="lgsText"></span><i class="lgs-arrow" id="lgsArrow">▼</i></button>' +
+        '<div class="lgs-coinrow hidden" id="lgsCoinRow"><span class="lgs-coin" id="lgsCoin"></span><div class="lgs-phrase lgs-px hidden" id="lgsPhrase"></div></div>' +
+        '</div><button type="button" class="lgs-ns hidden" id="lgsNs"></button><div class="lgs-card" id="lgsCard"></div></div>';
+      document.body.appendChild(ov);
+      $("lgsBack").onclick = close;
+      $("lgsMsg").onclick = tap;
+      $("lgsNs").onclick = onNsClick;
+      ov.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    }
+    function open() {
+      if (!ov) build();
+      ensure();
+      var ui = getUI(), today = todayISO(), evt = (ui.evt && ui.evt.date === today && !ui.evt.viewed) ? ui.evt : null;
+      if (evt) { evt.viewed = true; ui.evt = evt; }
+      ui.badge = false; setUI(ui); refreshBang();
+      ov.classList.remove("hidden"); isOpen = true; sel = today;
+      document.documentElement.classList.add("lgs-lock");
+      renderCard();
+      showDay(today, evt);
+      try { $("lgsBack").focus(); } catch (e) {}
+    }
+    function close() { if (!isOpen) return; clearT(); isOpen = false; ov.classList.add("hidden"); document.documentElement.classList.remove("lgs-lock"); }
+    (function () {
+      var other = window.__lgBackHook;
+      Object.defineProperty(window, "__lgBackHook", { configurable: true, get: function () { return function () { if (isOpen) { close(); return true; } return other ? other() : false; }; }, set: function (v) { other = v; } });
+    })();
+
+    function setCash(n, pop) {
+      var el = $("lgsCash"); if (!el) return; el.textContent = String(n); $("lgsChip").setAttribute("aria-label", "하트캐시 " + n);
+      if (pop) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+    }
+    function renderCard() {
+      var c = calc(), today = todayISO(), now = new Date(), dow = parse(today).getDay();
+      var weekStart = addDays(today, -dow), start = addDays(weekStart, -21), cells = "";
+      for (var i = 0; i < 28; i++) {
+        var d = addDays(start, i), p = d.split("-"), cls = "lgs-cell", st = c.status[d];
+        if (d > today) cls += " future"; else if (c.rec[d]) cls += c.ns[d] ? " ns" : " rec"; else if (st === "forgive") cls += " forgive";
+        if (d === today) cls += " today"; if (d === sel) cls += " sel";
+        var label = (+p[1]) + "/" + (+p[2]), num = (i === 0 || +p[2] === 1) ? label : String(+p[2]);
+        cells += '<button type="button" class="' + cls + '" data-d="' + d + '" aria-label="' + (+p[1]) + '월 ' + (+p[2]) + '일"><span class="lgs-num">' + num + '</span></button>';
+      }
+      $("lgsCard").innerHTML = '<div class="lgs-sum"><div><div class="lgs-sum-l">연속 기록</div><div class="lgs-big' + (c.streak ? "" : " zero") + '">' + c.streak + '<small>일</small></div></div>' +
+        '<div class="lgs-sum-r"><span>알뜰한 날 <b>' + c.nsCount + '일</b></span><span>총 기록 <b>' + c.total + '일</b></span></div></div>' +
+        '<div class="lgs-dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="lgs-grid">' + cells + '</div>';
+      Array.prototype.forEach.call($("lgsCard").querySelectorAll("[data-d]"), function (b) {
+        b.onclick = function () { sel = b.getAttribute("data-d"); renderCard(); showDay(sel, null); };
+      });
+      var nsBtn = $("lgsNs");
+      if (!c.rec[today]) { nsBtn.textContent = "오늘은 쓴 게 없어요 · 무지출 기록"; nsBtn.className = "lgs-ns"; nsBtn.setAttribute("data-mode", "add"); }
+      else if (c.ns[today]) { nsBtn.textContent = "무지출 기록 취소"; nsBtn.className = "lgs-ns sub"; nsBtn.setAttribute("data-mode", "undo"); }
+      else nsBtn.className = "lgs-ns hidden";
+    }
+    function onNsClick() {
+      var mode = $("lgsNs").getAttribute("data-mode"), today = todayISO();
+      ensure();
+      if (mode === "add") {
+        var c0 = calc(); if (c0.rec[today]) return;
+        if (state.noSpend.indexOf(today) < 0) state.noSpend.push(today);
+        saveState(); onToday(); render();
+        var ui = getUI(), evt = (ui.evt && ui.evt.date === today && !ui.evt.viewed) ? ui.evt : null;
+        if (evt) { evt.viewed = true; ui.evt = evt; } ui.badge = false; setUI(ui); refreshBang();
+        sel = today; renderCard(); showDay(today, evt);
+      } else if (mode === "undo") {
+        state.noSpend = state.noSpend.filter(function (d) { return d !== today; });
+        saveState(); render(); var u = getUI(); u.badge = false; setUI(u); refreshBang();
+        sel = today; renderCard(); showDay(today, null);
+      }
+    }
+
+    function amtPage(c) {
+      var today = todayISO(), s = c.spent[today] || 0, t = "오늘은 " + won(s) + " 썼어요.";
+      var avg = avgOthers(c);
+      if (s > 0 && avg !== null && s !== avg) t += "\n평균보다 " + won(Math.abs(s - avg)) + " " + (s < avg ? "적어요." : "많아요.");
+      return t;
+    }
+    function dayLabel(d) { var p = d.split("-"); return d === addDays(todayISO(), -1) ? "어제" : (+p[1]) + "월 " + (+p[2]) + "일"; }
+    function pagesFor(d, evt, c) {
+      var today = todayISO();
+      if (d > today) return { pages: ["아직 오지 않은 날이에요."] };
+      if (d !== today) {
+        if (c.rec[d]) {
+          var y = d === addDays(today, -1), s = c.spent[d] || 0;
+          return { pages: [dayLabel(d) + " 기록이에요.", c.ns[d] ? (y ? "어제는 지갑이 쉬었어요." : "그날은 지갑이 쉬었어요.") : ((y ? "어제는 " : "그날은 ") + won(s) + " 썼어요.")] };
+        }
+        if (c.status[d] === "forgive") return { pages: ["이날은 제가 넘어간 날이에요."] };
+        return { pages: ["이날은 기록이 없어요."] };
+      }
+      if (!c.rec[today]) return { pages: ["오늘은 아직 기록이 없어요."] };
+      var isNs = !!c.ns[today], res = [], coin = false;
+      if (evt && evt.kind === "record" && state.coins[today] >= 0) {
+        if (isNs) res.push("오늘은 지갑이 쉬었네요.\n알뜰한 하루였어요!"); else res.push("오늘도 기록 완료!");
+        if (MILE[c.streak]) res.push(MILE[c.streak]);
+        if (!isNs) res.push(amtPage(c));
+        res.push("동전을 열어봤어요!"); coin = true;
+      } else if (evt && evt.kind === "forgive") {
+        res.push("어제는 기록이 없었지만", "이번엔 제가 넘어갈게요~", "연속 " + c.streak + "일 그대로 이어졌어요!");
+        res.push(isNs ? "오늘은 지갑이 쉬었네요." : amtPage(c));
+      } else if (evt && evt.kind === "broken") {
+        res.push("잠깐 쉬었어요. 다시 해봐요~", "지금까지 총 " + c.total + "일 기록했어요!");
+        res.push(isNs ? "오늘은 지갑이 쉬었네요." : amtPage(c));
+      } else res.push(isNs ? "오늘은 지갑이 쉬었네요." : amtPage(c));
+      return { pages: res, coin: coin };
+    }
+    function showDay(d, evt) {
+      clearT(); ensure();
+      var c = calc(), today = todayISO(), r = pagesFor(d, evt, c), cidx = state.coins[today];
+      pages = r.pages; pi = 0; coinAtEnd = !!r.coin; coinPlayed = false;
+      var row = $("lgsCoinRow"), ph = $("lgsPhrase");
+      $("lgsCoin").className = "lgs-coin"; $("lgsCoin").innerHTML = ""; ph.className = "lgs-phrase lgs-px hidden"; ph.textContent = "";
+      var base = cash();
+      if (d === today && c.rec[today] && cidx >= 0 && !coinAtEnd) {
+        row.classList.remove("hidden"); $("lgsCoin").innerHTML = COIN_O; ph.classList.remove("hidden"); ph.textContent = phraseOf(cidx); setCash(base, false);
+      } else if (coinAtEnd) { row.classList.add("hidden"); setCash(Math.max(0, base - 1), false); }
+      else { row.classList.add("hidden"); setCash(base, false); }
+      startPage();
+    }
+    function startPage() {
+      full = pages[pi]; var t = $("lgsText"), ar = $("lgsArrow"); ar.classList.add("hidden");
+      if (tw) { clearInterval(tw); tw = null; }
+      if (REDUCE) { t.textContent = full; pageDone(); return; }
+      t.textContent = ""; var pos = 0;
+      tw = setInterval(function () { pos++; t.textContent = full.slice(0, pos); if (pos >= full.length) { clearInterval(tw); tw = null; pageDone(); } }, 38);
+    }
+    function pageDone() {
+      if (pi < pages.length - 1) $("lgsArrow").classList.remove("hidden");
+      else if (coinAtEnd && !coinPlayed) { coinPlayed = true; timers.push(setTimeout(coinSeq, 380)); }
+    }
+    function tap() {
+      if (tw) { clearInterval(tw); tw = null; $("lgsText").textContent = full; pageDone(); return; }
+      if (pi < pages.length - 1) { pi++; startPage(); }
+    }
+    function coinSeq() {
+      var today = todayISO(), idx = state.coins[today]; if (!(idx >= 0)) return;
+      $("lgsCoinRow").classList.remove("hidden");
+      var co = $("lgsCoin"); co.innerHTML = COIN_C; co.className = "lgs-coin pop";
+      timers.push(setTimeout(function () {
+        co.innerHTML = COIN_O; co.className = "lgs-coin pop";
+        var ph = $("lgsPhrase"), txt = phraseOf(idx); ph.classList.remove("hidden"); ph.classList.add("pop"); ph.textContent = "";
+        setCash(cash(), true);
+        if (REDUCE) { ph.textContent = txt; return; }
+        var p = 0; tw = setInterval(function () { p++; ph.textContent = txt.slice(0, p); if (p >= txt.length) { clearInterval(tw); tw = null; } }, 42);
+      }, 750));
+    }
+    var hb = document.getElementById("heroCharBtn"); if (hb) hb.onclick = open;
+    refreshBang();
+  })();
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ledger-cache-v122k";
+const CACHE_NAME = "ledger-cache-v122p";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const ASSETS = [
   "./icon-maskable-512.png",
   "./char.png",
   "./char-head.png",
+  "./galmuri11-sub.woff2",
 ];
 
 // 로그인/동기화에 쓰는 Firebase 모듈도 미리 저장해 두면, 오프라인에서 켜도 로그인 상태가 유지돼요
