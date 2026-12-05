@@ -687,10 +687,12 @@
   body.lg-hide-amt .lg-item-balance::after { content: "•••••"; font-size: 17px; font-weight: 700; color: var(--ink); }
   /* ===== 기록 현황 · 하트캐시 (픽셀 느낌) ===== */
   @font-face { font-family: 'Galmuri11'; src: url('./galmuri11-sub.woff2') format('woff2'); font-display: swap; }
-  .lg-hero-btn { position: absolute; z-index: 2; right: -4px; bottom: -6px; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; line-height: 0; }
+  .lg-hero-btn { position: absolute; z-index: 0; right: -4px; bottom: -6px; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; line-height: 0; }
   .lg-hero-btn .lg-hero-char { position: static; display: block; right: auto; bottom: auto; pointer-events: none; }
-  .lg-hero-bang { position: absolute; left: 8px; top: 26px; min-width: 16px; height: 20px; padding: 0 3px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font: 700 13px/1 'Galmuri11','Noto Sans KR',sans-serif; background: var(--surface); color: var(--ink); box-shadow: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink); margin: 2px; }
+  .lg-hero-bang { position: absolute; left: 23px; top: 5px; width: 6px; height: 15px; color: var(--ink); line-height: 0; pointer-events: none; }
+  .lg-hero-bang svg { display: block; }
   .lg-hero-bang.hidden { display: none; }
+  .lg-total-panel .lg-total-value { width: fit-content; max-width: 100%; }
   html.lgs-lock, html.lgs-lock body { overflow: hidden; }
   .lgs { position: fixed; inset: 0; z-index: 900; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
   .lgs.hidden { display: none; }
@@ -824,7 +826,7 @@
     <div class="lg-total-panel">
       <div class="lg-total-label">전체 잔액</div>
       <div id="totalValue" class="lg-total-value">0원</div>
-      <button type="button" class="lg-hero-btn" id="heroCharBtn" aria-label="기록 현황 열기"><img class="lg-hero-char" src="./char.png" alt="" /><span class="lg-hero-bang hidden" id="heroBang" aria-hidden="true">!</span></button>
+      <button type="button" class="lg-hero-btn" id="heroCharBtn" aria-label="기록 현황 열기"><img class="lg-hero-char" src="./char.png" alt="" /><span class="lg-hero-bang hidden" id="heroBang" aria-hidden="true"><svg width="6" height="15" viewBox="0 0 5 12" fill="currentColor" shape-rendering="crispEdges"><rect x="1" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="1" y="11" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/></svg></span></button>
     </div>
 
     <div class="lg-tabbar">
