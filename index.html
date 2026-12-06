@@ -703,8 +703,8 @@
   .lgs-px { font-family: 'Galmuri11','Noto Sans KR',sans-serif; background: var(--tile); color: var(--ink); box-shadow: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink); margin: 2px; }
   .lgs-stage { position: relative; background: var(--surface); border-radius: 24px; padding: 14px 16px 18px; display: flex; flex-direction: column; align-items: center; }
   .lgs-chip { position: absolute; top: 16px; right: 18px; width: 76px; height: 28px; box-sizing: border-box; padding: 0 8px 0 6px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
-  .lgs-chip-ic { display: flex; width: 20px; height: 20px; margin-left: -1px; filter: drop-shadow(0 0 2px rgba(227,145,167,.55)); } .lgs-chip-ic svg, .lgs-coin svg { width: 100%; height: 100%; display: block; }
-  .lgs-chip b { font-weight: 400; font-size: 15px; font-variant-numeric: tabular-nums; text-shadow: .6px 0 0 currentColor; }
+  .lgs-chip-l { font-size: 12px; letter-spacing: -0.02em; } .lgs-coin svg { width: 100%; height: 100%; display: block; }
+  .lgs-chip b { font-weight: 400; font-size: 14px; font-variant-numeric: tabular-nums; text-shadow: .6px 0 0 currentColor; }
   :root[data-theme="dark"] .lgs-chip { background: #34353C; }
   .lgs-char { height: 210px; width: auto; image-rendering: pixelated; margin-top: 18px; margin-bottom: -2px; position: relative; z-index: 1; pointer-events: none; }
   .lgs-msg { width: calc(100% - 8px); text-align: left; border: 0; padding: 12px 14px; font-size: 14px; line-height: 1.65; min-height: 74px; box-sizing: border-box; position: relative; z-index: 2; white-space: pre-line; word-break: keep-all; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -723,7 +723,7 @@
   .lgs-sum-l { font-size: 13px; color: var(--ink-soft); }
   .lgs-big { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; } .lgs-big.zero { color: var(--ink-soft); }
   .lgs-big small { font-size: 18px; font-weight: 700; color: var(--ink-soft); margin-left: 4px; letter-spacing: 0; }
-  .lgs-sum-r { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; font-size: 12px; color: var(--ink-soft); } .lgs-sum-r b { color: var(--ink); font-weight: 700; }
+  .lgs-sum-r { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 5px; justify-items: start; align-items: baseline; font-size: 12px; color: var(--ink-soft); } .lgs-sum-r b { color: var(--ink); font-weight: 700; }
   .lgs-dow, .lgs-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
   .lgs-dow { margin-bottom: 6px; font-size: 11px; color: var(--ink-soft); text-align: center; }
   .lgs-cell { position: relative; aspect-ratio: 1; border: 0; padding: 4px 0 0; border-radius: 9px; background: var(--tile); color: var(--ink-soft); font: inherit; display: flex; flex-direction: column; align-items: center; -webkit-tap-highlight-color: transparent; }
@@ -744,9 +744,10 @@
   .lg-date-wrap { display: flex; align-items: center; flex: none; gap: 2px; }
   .lg-date-chip { position: relative; display: flex; align-items: center; flex: none; height: 34px; padding: 0 10px; border-radius: 12px; background: var(--tile); color: var(--ink-soft); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: pointer; }
   .lg-date-chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; cursor: pointer; font-size: 16px; }
-  .lg-date-chip.on { background: var(--ink); color: var(--surface); }
-  .lg-date-x { border: 0; background: var(--tile); color: var(--ink-soft); width: 24px; height: 24px; border-radius: 50%; font-size: 15px; line-height: 1; padding: 0; cursor: pointer; }
-  .lg-date-x.hidden { display: none; }
+  .lg-date-chip { background: transparent; gap: 5px; padding: 0 6px; }
+  .lg-date-chip.on { background: var(--tile); color: var(--ink); font-weight: 800; padding: 0 10px; }
+  .lg-date-chip:not(.on) #dateChipTxt { display: none; }
+  .lg-date-chip svg { display: block; }
 </style>
 </head>
 <body>
@@ -798,7 +799,7 @@
     <div id="deleteModal" class="lg-modal-backdrop hidden">
       <div class="lg-modal">
         <div class="lg-modal-title">내 정보 모두 삭제</div>
-        <div class="lg-modal-text">이 계정에 저장된 가계부 기록과 로그인 정보가 모두 삭제되며, 되돌릴 수 없습니다.<br/>계속하려면 아래에 <b>삭제</b>를 입력해주세요.</div>
+        <div class="lg-modal-text">기록과 로그인 정보가 모두 삭제되며 되돌릴 수 없어요.<br/>계속하려면 <b>삭제</b>를 입력해주세요.</div>
         <input class="lg-modal-input" id="deleteConfirmInput" type="text" placeholder="삭제" autocomplete="off" />
         <div class="lg-modal-error" id="deleteError"></div>
         <div class="lg-modal-row">
@@ -850,7 +851,7 @@
         <div id="quickTarget" class="lg-quick-target hidden"></div>
         <div class="lg-quick-row">
           <input type="text" id="quickInput" class="lg-quick-input" placeholder="예: 용돈 -9000 점심" enterkeyhint="done" autocomplete="off" />
-          <span class="lg-date-wrap"><button type="button" id="dateX" class="lg-date-x hidden" aria-label="오늘 날짜로 되돌리기">×</button><label class="lg-date-chip" id="dateChip"><span id="dateChipTxt">오늘</span><input type="date" id="entryDate" aria-label="기록할 날짜 고르기" /></label></span>
+          <span class="lg-date-wrap"><label class="lg-date-chip" id="dateChip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="dateChipTxt">오늘</span><input type="date" id="entryDate" aria-label="기록할 날짜 고르기" /></label></span>
           <button id="quickBtn" class="lg-quick-btn">추가</button>
         </div>
         <div id="quickError" class="lg-error hidden"></div>
@@ -981,21 +982,26 @@
         if (!user) throw new Error("no-user");
         const uid = user.uid;
         lgCancelCloudTimer();
+        /* 1) 먼저 본인 확인(Google 로그인). 여기서 취소·실패하면 아무것도 지우지 않아요 */
+        try {
+          await reauthenticateWithPopup(user, new GoogleAuthProvider());
+        } catch (e) {
+          e.lgStage = "reauth";
+          throw e;
+        }
         deletingAccount = true; // 삭제 중에는 클라우드 저장이 다시 일어나지 않게 막음
         try {
+          /* 2) 확인이 끝난 뒤에 클라우드 기록을 지우고 3) 계정을 삭제해요 */
           await deleteDoc(doc(db, "ledgers", uid));
           try {
             await deleteUser(user);
           } catch (e) {
-            if (e && e.code === "auth/requires-recent-login") {
-              await reauthenticateWithPopup(user, new GoogleAuthProvider());
-              await deleteUser(user);
-            } else {
-              throw e;
-            }
+            e.lgStage = "user";
+            throw e;
           }
         } catch (e) {
           deletingAccount = false;
+          if (!e.lgStage) e.lgStage = "data";
           throw e;
         }
         try { localStorage.removeItem(cloudCacheKey(uid)); } catch (e) {}
@@ -1333,19 +1339,19 @@
   var entryDate = null; /* 과거 날짜를 골라두면 다음 입력도 그 날짜로 저장돼요 (앱을 닫거나 다른 화면으로 가면 오늘로 돌아와요) */
   function entryDateISO() { return entryDate || todayISO(); }
   (function setupEntryDate() {
-    var inp = document.getElementById("entryDate"), chip = document.getElementById("dateChip"), txt = document.getElementById("dateChipTxt"), x = document.getElementById("dateX");
+    var inp = document.getElementById("entryDate"), chip = document.getElementById("dateChip"), txt = document.getElementById("dateChipTxt");
     if (!inp) return;
     var W = ["일", "월", "화", "수", "목", "금", "토"];
     function paint() {
       inp.max = todayISO();
       if (entryDate && entryDate > todayISO()) entryDate = null;
       inp.value = entryDate || "";
-      chip.classList.toggle("on", !!entryDate); x.classList.toggle("hidden", !entryDate);
+      chip.classList.toggle("on", !!entryDate); inp.style.pointerEvents = entryDate ? "none" : ""; chip.setAttribute("aria-label", entryDate ? "선택한 날짜 취소하고 오늘로 돌아가기" : "기록할 날짜 고르기");
       if (entryDate) { var p = entryDate.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]); txt.textContent = (+p[1]) + "/" + (+p[2]) + "(" + W[dt.getDay()] + ")"; } else txt.textContent = "오늘";
     }
     inp.addEventListener("focus", function () { inp.max = todayISO(); });
     inp.addEventListener("change", function () { var v = inp.value; entryDate = (v && /^\d{4}-\d{2}-\d{2}$/.test(v) && v < todayISO()) ? v : null; paint(); });
-    x.addEventListener("click", function () { entryDate = null; paint(); });
+    chip.addEventListener("click", function (e) { if (entryDate) { e.preventDefault(); entryDate = null; paint(); } }); /* 날짜를 골라 둔 상태에서 한 번 더 누르면 오늘로 돌아가요 */
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { entryDate = null; paint(); } });
     paint();
   })();
@@ -1898,8 +1904,10 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
       deleteModal.classList.add("hidden");
       lgConfirm("저장된 정보가 모두 삭제되었어요.", { ok: "확인", single: true });
     } catch (e) {
-      const code = e && e.code ? e.code : "오류";
-      deleteError.textContent = "삭제에 실패했어요 (" + code + "). 네트워크를 확인하고 다시 시도해주세요.";
+      const code = e && e.code ? e.code : "오류", st = e && e.lgStage;
+      if (st === "reauth") deleteError.textContent = /popup|cancel/i.test(code) ? "본인 확인이 취소되어 삭제하지 않았어요." : "본인 확인에 실패해 삭제하지 않았어요. (" + code + ")";
+      else if (st === "user") deleteError.textContent = "기록은 삭제했지만 계정 삭제는 끝나지 않았어요 (" + code + "). 다시 시도해주세요.";
+      else deleteError.textContent = "삭제하지 못했어요. 네트워크를 확인해주세요. (" + code + ")";
       deleteConfirmBtn.disabled = false;
     }
     deleteCancelBtn.disabled = false;
@@ -2795,6 +2803,8 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
       return s + "</svg>";
     }
     var STAR_C = gridSvg(GRID_STAR), HOLLOW = gridSvg(GRID_HOLLOW);
+    /* 달력용 하트 동전: 열린 동전(빨간 하트)에서 반짝이만 뺀 모양이에요. 작게 봐도 하트가 또렷해요 */
+    var HEART_IC = COIN_O.replace(/<rect x="\d+" y="\d+" width="1" height="1" fill="#FBE49A"\/>/g, "").replace(/<rect x="(1|14)" y="\d+" width="1" height="1" fill="#FFFFFF"\/>/g, "");
 
     /* 접속한 날을 출석부(seen)에 한 줄 적어둬요. 앱을 열 때, 다른 화면에서 돌아올 때마다 오늘 날짜가 들어가요 */
     function markSeen() {
@@ -2904,7 +2914,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
       ov = document.createElement("div"); ov.id = "lgStatus"; ov.className = "lgs hidden"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "기록 현황");
       ov.innerHTML = '<div class="lgs-top"><button type="button" class="lgs-back" id="lgsBack" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="lgs-title">기록 현황</div></div>' +
         '<div class="lgs-body"><div class="lgs-stage">' +
-        '<div class="lgs-chip lgs-px" id="lgsChip" role="img"><span class="lgs-chip-ic">' + COIN_C + '</span><b id="lgsCash">0</b></div>' +
+        '<div class="lgs-chip lgs-px" id="lgsChip" role="img"><span class="lgs-chip-l">캐시</span><b id="lgsCash">0</b></div>' +
         '<img class="lgs-char" src="./char.png" alt="" />' +
         '<button type="button" class="lgs-msg lgs-px" id="lgsMsg"><span id="lgsText"></span><i class="lgs-arrow" id="lgsArrow">▼</i></button>' +
         '<div class="lgs-ask hidden" id="lgsAsk"><button type="button" class="lgs-ask-btn lgs-px" data-a="no">안 썼어요</button><button type="button" class="lgs-ask-btn lgs-px" data-a="later">아직이요</button></div>' +
@@ -2944,8 +2954,8 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
       for (var i = 0; i < 28; i++) {
         var d = addDays(start, i), p = d.split("-"), cls = "lgs-cell", st = c.status[d], mk = "", dim = false, what = "";
         if (d > today) { cls += " future"; what = "아직 오지 않은 날"; }
-        else if (c.rec[d] && c.cnt[d]) { mk = COIN_C; dim = !c.coinDay[d]; what = "기록한 날"; }
-        else if (c.ns[d]) { mk = STAR_C; dim = !c.ans[d]; what = "무지출"; }
+        else if (c.rec[d] && c.cnt[d]) { mk = HEART_IC; dim = false; what = "기록한 날"; }
+        else if (c.ns[d]) { mk = STAR_C; dim = false; what = "무지출"; }
         else if (st === "forgive") { mk = HOLLOW; what = "봐준 날"; }
         else if (c.rec[d] || ((st === "miss" || st === "pending") && d !== today)) { mk = '<i class="lgs-dotm"></i>'; what = "접속 없음"; }
         if (d === today) cls += " today"; if (d === sel) cls += " sel";
@@ -2953,7 +2963,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         cells += '<button type="button" class="' + cls + '" data-d="' + d + '" aria-label="' + (+p[1]) + '월 ' + (+p[2]) + '일 ' + what + '"><span class="lgs-num">' + num + '</span><span class="lgs-mk' + (dim ? " dim" : "") + '">' + mk + '</span></button>';
       }
       $("lgsCard").innerHTML = '<div class="lgs-sum"><div><div class="lgs-sum-l">연속 기록</div><div class="lgs-big' + (c.streak ? "" : " zero") + '">' + c.streak + '<small>일</small></div></div>' +
-        '<div class="lgs-sum-r"><span>무지출 <b>' + c.nsCount + '일</b></span><span>총 기록 <b>' + c.total + '일</b></span></div></div>' +
+        '<div class="lgs-sum-r"><span>무지출</span><b>' + c.nsCount + '일</b><span>총 기록</span><b>' + c.total + '일</b></div></div>' +
         '<div class="lgs-dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="lgs-grid">' + cells + '</div>';
       Array.prototype.forEach.call($("lgsCard").querySelectorAll("[data-d]"), function (b) {
         b.onclick = function () { sel = b.getAttribute("data-d"); renderCard(); showDay(sel, null); };
@@ -2974,9 +2984,9 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         var y = d === addDays(today, -1), s = c.spent[d] || 0, w = y ? "어제는 " : "그날은 ";
         if (c.rec[d] && c.cnt[d]) {
           var amt = c.hasOut[d] ? w + won(s) + " 썼어요." : w + "지출이 없었어요.";
-          return { pages: [dayLabel(d) + " 기록이에요.", c.coinDay[d] ? amt : amt + "\n나중에 적어서 캐시는 없어요."] };
+          return { pages: c.coinDay[d] ? [dayLabel(d) + " 기록이에요.", amt] : [dayLabel(d) + " 기록이에요.", amt, "그날 바로 적으면 캐시를 받아요.\n이날은 나중에 적은 기록이에요."] };
         }
-        if (c.ns[d]) return { pages: [c.ans[d] ? (w + "지갑이 쉬었어요.\n별 캐시를 받았어요.") : (w + "무지출이었어요.\n앱은 열었지만 기록이 없었어요.")] };
+        if (c.ns[d]) return { pages: [c.ans[d] ? (w + "지갑이 쉬었어요.\n별 캐시를 받았어요.") : "이날은 소비가 없었던 것 같아요.\n연속 기록은 이어졌어요."] };
         if (c.status[d] === "forgive") return { pages: ["이날은 제가 넘어간 날이에요."] };
         if (c.rec[d]) return { pages: ["이날은 접속하지 않았어요.", "나중에 적은 기록이 있어요.\n" + (c.hasOut[d] ? won(s) + " 썼어요." : "지출은 없어요.")] };
         return { pages: ["이날은 접속하지 않았어요."] };
