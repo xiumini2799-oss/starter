@@ -1,4 +1,4 @@
-const CACHE_NAME = "ledger-cache-v122x";
+const CACHE_NAME = "ledger-cache-v122z";
 const ASSETS = [
   "./",
   "./index.html",

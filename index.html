@@ -702,13 +702,14 @@
   .lgs-body { flex: 1; overflow-y: auto; padding: 4px 16px calc(28px + env(safe-area-inset-bottom)); max-width: 560px; width: 100%; margin: 0 auto; box-sizing: border-box; }
   .lgs-px { font-family: 'Galmuri11','Noto Sans KR',sans-serif; background: var(--tile); color: var(--ink); box-shadow: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink); margin: 2px; }
   .lgs-stage { position: relative; background: var(--surface); border-radius: 24px; padding: 14px 16px 18px; display: flex; flex-direction: column; align-items: center; }
-  .lgs-chip { position: absolute; top: 16px; right: 18px; width: 72px; height: 24px; box-sizing: border-box; padding: 0 8px 0 6px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
-  .lgs-chip-ic { display: flex; width: 16px; height: 16px; } .lgs-chip-ic svg, .lgs-coin svg { width: 100%; height: 100%; display: block; }
-  .lgs-chip b { font-weight: 400; font-variant-numeric: tabular-nums; }
+  .lgs-chip { position: absolute; top: 16px; right: 18px; width: 76px; height: 28px; box-sizing: border-box; padding: 0 8px 0 6px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .lgs-chip-ic { display: flex; width: 20px; height: 20px; margin-left: -1px; filter: drop-shadow(0 0 2px rgba(227,145,167,.55)); } .lgs-chip-ic svg, .lgs-coin svg { width: 100%; height: 100%; display: block; }
+  .lgs-chip b { font-weight: 400; font-size: 15px; font-variant-numeric: tabular-nums; text-shadow: .6px 0 0 currentColor; }
+  :root[data-theme="dark"] .lgs-chip { background: #34353C; }
   .lgs-char { height: 210px; width: auto; image-rendering: pixelated; margin-top: 18px; margin-bottom: -2px; position: relative; z-index: 1; pointer-events: none; }
   .lgs-msg { width: calc(100% - 8px); text-align: left; border: 0; padding: 12px 14px; font-size: 14px; line-height: 1.65; min-height: 74px; box-sizing: border-box; position: relative; z-index: 2; white-space: pre-line; word-break: keep-all; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .lgs-arrow { position: absolute; right: 10px; bottom: 6px; font-style: normal; font-size: 10px; animation: lgsBlink .9s steps(2, end) infinite; }
-  .lgs-arrow.hidden, .lgs-coinrow.hidden, .lgs-phrase.hidden, .lgs-ns.hidden { display: none; }
+  .lgs-arrow.hidden, .lgs-coinrow.hidden, .lgs-phrase.hidden { display: none; }
   @keyframes lgsBlink { 50% { opacity: 0; } }
   .lgs-coinrow { width: calc(100% - 8px); display: flex; align-items: center; gap: 12px; margin-top: 16px; }
   .lgs-coin { width: 44px; height: 44px; flex: none; display: block; }
@@ -725,17 +726,27 @@
   .lgs-sum-r { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; font-size: 12px; color: var(--ink-soft); } .lgs-sum-r b { color: var(--ink); font-weight: 700; }
   .lgs-dow, .lgs-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
   .lgs-dow { margin-bottom: 6px; font-size: 11px; color: var(--ink-soft); text-align: center; }
-  .lgs-cell { position: relative; aspect-ratio: 1; border: 0; padding: 0; border-radius: 9px; background: var(--tile); color: var(--ink-soft); font: inherit; -webkit-tap-highlight-color: transparent; }
-  .lgs-num { position: absolute; left: 5px; top: 3px; font-size: 10px; line-height: 1.2; font-weight: 600; }
-  .lgs-cell.rec { background: var(--green-ink); color: #fff; }
-  .lgs-cell.ns { background: #E8B23A; color: #3A2A00; }
-  .lgs-cell.forgive { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink-soft); border-radius: 9px; }
-  .lgs-cell.future { opacity: .4; }
-  .lgs-cell.today .lgs-num { font-weight: 800; color: inherit; }
-  .lgs-cell.today::after { content: "오늘"; position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 9px; font-weight: 700; color: inherit; }
-  .lgs-cell.today:not(.rec):not(.ns) { color: var(--ink); }
-  .lgs-cell.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
-  :root[data-theme="dark"] .lgs-cell.rec { color: #06281B; }
+  .lgs-cell { position: relative; aspect-ratio: 1; border: 0; padding: 4px 0 0; border-radius: 9px; background: var(--tile); color: var(--ink-soft); font: inherit; display: flex; flex-direction: column; align-items: center; -webkit-tap-highlight-color: transparent; }
+  .lgs-num { font-size: 10px; line-height: 1; font-weight: 600; }
+  .lgs-mk { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; padding-bottom: 3px; }
+  .lgs-mk svg { width: 20px; height: 20px; display: block; image-rendering: pixelated; }
+  .lgs-mk.dim { opacity: .42; }
+  .lgs-dotm { display: block; width: 4px; height: 4px; background: var(--ink-soft); opacity: .55; }
+  .lgs-cell.future { background: transparent; box-shadow: inset 0 0 0 1px var(--tile); }
+  .lgs-cell.future .lgs-num { opacity: .75; }
+  .lgs-cell.today { border-radius: 0; margin: 2px; box-shadow: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink); }
+  .lgs-cell.today .lgs-num { color: var(--ink); font-weight: 800; }
+  .lgs-cell.sel:not(.today) { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .lgs-ask { width: calc(100% - 8px); display: flex; gap: 12px; margin-top: 14px; }
+  .lgs-ask.hidden { display: none; }
+  .lgs-ask-btn { flex: 1; border: 0; padding: 11px 0; font-size: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .lgs-ask-btn:active { transform: translateY(1px); }
+  .lg-date-wrap { display: flex; align-items: center; flex: none; gap: 2px; }
+  .lg-date-chip { position: relative; display: flex; align-items: center; flex: none; height: 34px; padding: 0 10px; border-radius: 12px; background: var(--tile); color: var(--ink-soft); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: pointer; }
+  .lg-date-chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; cursor: pointer; font-size: 16px; }
+  .lg-date-chip.on { background: var(--ink); color: var(--surface); }
+  .lg-date-x { border: 0; background: var(--tile); color: var(--ink-soft); width: 24px; height: 24px; border-radius: 50%; font-size: 15px; line-height: 1; padding: 0; cursor: pointer; }
+  .lg-date-x.hidden { display: none; }
 </style>
 </head>
 <body>
@@ -839,6 +850,7 @@
         <div id="quickTarget" class="lg-quick-target hidden"></div>
         <div class="lg-quick-row">
           <input type="text" id="quickInput" class="lg-quick-input" placeholder="예: 용돈 -9000 점심" enterkeyhint="done" autocomplete="off" />
+          <span class="lg-date-wrap"><button type="button" id="dateX" class="lg-date-x hidden" aria-label="오늘 날짜로 되돌리기">×</button><label class="lg-date-chip" id="dateChip"><span id="dateChipTxt">오늘</span><input type="date" id="entryDate" aria-label="기록할 날짜 고르기" /></label></span>
           <button id="quickBtn" class="lg-quick-btn">추가</button>
         </div>
         <div id="quickError" class="lg-error hidden"></div>
@@ -1055,12 +1067,15 @@
               if (localTime > cloudTime) {
                 // 오프라인일 때 이 기기에 저장된 내용이 클라우드보다 최신 - 클라우드에 반영
                 state = localCached;
+                lgUnionExtras(state, cloudData);
                 saveLocal();
                 await window.__lgSaveCloud(state);
                 setSyncNote("오프라인 중 저장한 내용을 클라우드에 반영함");
               } else {
                 state = cloudData;
+                const lgExtraChanged = lgUnionExtras(state, localCached); // 옛 버전이 덮어써 빠진 접속일·답을 이 기기 기록으로 채워요
                 saveLocal();
+                if (lgExtraChanged) await window.__lgSaveCloud(state);
                 setSyncNote("클라우드 데이터 불러옴");
               }
             } else if (guestDataSnapshot) {
@@ -1315,6 +1330,25 @@
 
   /* 키캡으로 항목 고르기 → 내용·금액만 입력 */
   var selectedItem = null, bubbleDraft = "", bubbleFresh = false, refocusBubble = false;
+  var entryDate = null; /* 과거 날짜를 골라두면 다음 입력도 그 날짜로 저장돼요 (앱을 닫거나 다른 화면으로 가면 오늘로 돌아와요) */
+  function entryDateISO() { return entryDate || todayISO(); }
+  (function setupEntryDate() {
+    var inp = document.getElementById("entryDate"), chip = document.getElementById("dateChip"), txt = document.getElementById("dateChipTxt"), x = document.getElementById("dateX");
+    if (!inp) return;
+    var W = ["일", "월", "화", "수", "목", "금", "토"];
+    function paint() {
+      inp.max = todayISO();
+      if (entryDate && entryDate > todayISO()) entryDate = null;
+      inp.value = entryDate || "";
+      chip.classList.toggle("on", !!entryDate); x.classList.toggle("hidden", !entryDate);
+      if (entryDate) { var p = entryDate.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]); txt.textContent = (+p[1]) + "/" + (+p[2]) + "(" + W[dt.getDay()] + ")"; } else txt.textContent = "오늘";
+    }
+    inp.addEventListener("focus", function () { inp.max = todayISO(); });
+    inp.addEventListener("change", function () { var v = inp.value; entryDate = (v && /^\d{4}-\d{2}-\d{2}$/.test(v) && v < todayISO()) ? v : null; paint(); });
+    x.addEventListener("click", function () { entryDate = null; paint(); });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { entryDate = null; paint(); } });
+    paint();
+  })();
   function parseEntry(raw) {
     raw = raw.trim().replace(/(\d),(?=\d{3}(\D|$))/g, "$1");
     if (!raw) return null;
@@ -1332,7 +1366,7 @@
     var e = parseEntry(inp.value); if (!e) return;
     if (e.err) { bubbleError(e.err); return; }
     bubbleDraft = ""; refocusBubble = true;
-    addTransaction(selectedItem, e.type, e.amount, e.memo, todayISO());
+    addTransaction(selectedItem, e.type, e.amount, e.memo, entryDateISO());
   }
   /* 키보드가 올라올 때 화면을 한 번만 부드럽게 맞춘다 */
   var calmTimer = null;
@@ -1434,7 +1468,7 @@
     KeySound.down(); setTimeout(function () { KeySound.up(); }, 70); /* 키캡과 같은 소리 */
     var tokens = raw.split(/\s+/), re = /^(-?)(\d+)$/, m;
     function add(item, mm, memo) {
-      var go = function () { addTransaction(item, mm[1] === "-" ? "out" : "in", Number(mm[2]), memo, todayISO()); input.value = ""; };
+      var go = function () { addTransaction(item, mm[1] === "-" ? "out" : "in", Number(mm[2]), memo, entryDateISO()); input.value = ""; };
       if (getItem(item)) return go();
       /* 없는 항목 이름이면 만들기 전에 한 번 물어봐요 (오타로 항목이 생기는 걸 막아요) */
       lgConfirm('\'' + item + '\' 항목을 새로 만들까요?', { ok: "만들기", cancel: "취소" }).then(function (ok) { if (ok) go(); else input.focus(); });
@@ -1944,7 +1978,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
   document.getElementById("guestWarnClose").onclick = () => { guestWarnDismissed = true; document.getElementById("guestWarn").classList.add("hidden"); };
   document.getElementById("backupCloseBtn").onclick = () => backupModal.classList.add("hidden");
   document.getElementById("backupJsonBtn").onclick = async () => {
-    const payload = { app: "household-ledger", version: 1, exportedAt: new Date().toISOString(), items: state.items, transactions: state.transactions, coins: state.coins || {}, noSpend: state.noSpend || [], coinSpent: state.coinSpent || 0 };
+    const payload = { app: "household-ledger", version: 1, exportedAt: new Date().toISOString(), items: state.items, transactions: state.transactions, coins: state.coins || {}, noSpend: state.noSpend || [], seen: state.seen || [], nsAns: state.nsAns || [], coinSpent: state.coinSpent || 0 };
     const ok = await saveFileToDevice("잔액관리가계부_백업_" + stamp() + ".json", "application/json", JSON.stringify(payload, null, 2));
     if (ok) backupNote("백업 파일을 만들었어요. 안전한 곳(드라이브 등)에 보관해두세요.", true);
   };
@@ -1982,7 +2016,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     if (!data) { backupNote("이 앱에서 만든 백업 파일이 아니에요. 파일을 다시 확인해주세요."); return; }
     const msg = "항목 " + data.items.length + "개, 내역 " + data.transactions.length + "건을 불러와요.\n현재 기록은 모두 이 내용으로 바뀝니다. 계속할까요?";
     if (!(await lgConfirm(msg, { ok: "불러오기" }))) return;
-    state = { items: data.items, transactions: data.transactions, coins: data.coins, noSpend: data.noSpend, coinSpent: data.coinSpent };
+    state = { items: data.items, transactions: data.transactions, coins: data.coins, noSpend: data.noSpend, seen: data.seen, nsAns: data.nsAns, coinSpent: data.coinSpent };
     openItem = null; editingTxId = null; editingItemName = null;
     await saveState();
     await lgSaveCloudNow();
@@ -2713,7 +2747,17 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     var o = (p && p.coins && typeof p.coins === "object" && !Array.isArray(p.coins)) ? p.coins : {}, c = {};
     Object.keys(o).forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isInteger(o[k]) && o[k] >= -1 && o[k] < 1000) c[k] = o[k]; });
     var ns = Array.isArray(p && p.noSpend) ? p.noSpend.filter(function (d, i, a) { return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && a.indexOf(d) === i; }) : [];
-    return { coins: c, noSpend: ns, coinSpent: (p && Number.isFinite(p.coinSpent) && p.coinSpent > 0) ? Math.floor(p.coinSpent) : 0 };
+    var dl = function (a) { return Array.isArray(a) ? a.filter(function (d, i, x) { return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && x.indexOf(d) === i; }) : []; };
+    return { coins: c, noSpend: ns, seen: dl(p && p.seen), nsAns: dl(p && p.nsAns), coinSpent: (p && Number.isFinite(p.coinSpent) && p.coinSpent > 0) ? Math.floor(p.coinSpent) : 0 };
+  }
+  /* 클라우드와 이 기기의 접속일·'안 썼어요' 답을 합쳐요: 한쪽에만 있는 것은 지우지 않고 채워 넣어요 (바뀐 게 있으면 true) */
+  function lgUnionExtras(base, other) {
+    var b = lgCleanExtra(base), o = lgCleanExtra(other), ch = false, bAns = b.nsAns.concat(b.noSpend);
+    function add(into, from, chk) { from.forEach(function (d) { if (chk.indexOf(d) < 0 && into.indexOf(d) < 0) { into.push(d); ch = true; } }); }
+    add(b.seen, o.seen, b.seen); add(b.nsAns, o.nsAns.concat(o.noSpend), bAns);
+    if (o.coinSpent > b.coinSpent) { b.coinSpent = o.coinSpent; ch = true; }
+    base.seen = b.seen; base.nsAns = b.nsAns; base.noSpend = b.noSpend; base.coinSpent = b.coinSpent; base.coins = b.coins;
+    return ch;
   }
   (function lgStreakFeature() {
     var UIKEY = "household-ledger-ui-v1";
@@ -2733,58 +2777,90 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     function addDays(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
     function diffDays(a, b) { return Math.round((parse(b) - parse(a)) / 864e5); }
     function ensure() {
-      if (!state.coins || typeof state.coins !== "object" || Array.isArray(state.coins)) state.coins = {};
-      if (!Array.isArray(state.noSpend)) state.noSpend = [];
+      if (!Array.isArray(state.seen)) state.seen = [];
+      if (!Array.isArray(state.nsAns)) state.nsAns = [];
       if (!Number.isFinite(state.coinSpent)) state.coinSpent = 0;
+      if (Array.isArray(state.noSpend)) state.noSpend.forEach(function (d) { if (state.nsAns.indexOf(d) < 0) state.nsAns.push(d); }); /* 예전 무지출 버튼 기록은 '안 썼어요' 답으로 이어받아요 */
     }
     function getUI() { try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); return u && typeof u === "object" ? u : {}; } catch (e) { return {}; } }
     function setUI(u) { try { localStorage.setItem(UIKEY, JSON.stringify(u)); } catch (e) {} }
     function phraseOf(idx) { return PHRASES[idx % PHRASES.length]; }
-    function cash() { ensure(); var n = 0; Object.keys(state.coins).forEach(function (k) { if (state.coins[k] >= 0) n++; }); return Math.max(0, n - state.coinSpent); }
+    function phraseIdx(d) { var s = 0; for (var i = 0; i < d.length; i++) s = (s * 31 + d.charCodeAt(i)) % 9973; return s % PHRASES.length; }
+    function localDay(ts) { return iso(new Date(ts)); }
+    var GRID_STAR = { sym: { a: "#B8862A", b: "#F2C14E", c: "#F8D878", d: "#FFE9A0", e: "#FFF6C9" }, rows: ["................", ".....aaaaaa.....", "...aacbbbbbaa...", "..accbbbbbbbba..", "..acbbbebbbbba..", ".acbbbbebbbbbba.", ".abbeeeeeeebbba.", ".abbbeeeeebbbba.", ".abbbbdddbbbbba.", ".abbbddbddbbbba.", ".abbbdbbbdbbbba.", "..abbbbbbbbbba..", "..abbbbbbbbbba..", "...aabbbbbbaa...", ".....aaaaaa.....", "................"] };
+    var GRID_HOLLOW = { sym: { a: "#D9A9B8" }, rows: ["................", ".....aaaaaa.....", "...aa......aa...", "..a..........a..", "..a..........a..", ".a............a.", ".a............a.", ".a............a.", ".a............a.", ".a............a.", ".a............a.", "..a..........a..", "..a..........a..", "...aa......aa...", ".....aaaaaa.....", "................"] };
+    function gridSvg(g) {
+      var s = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">';
+      g.rows.forEach(function (r, y) { for (var x = 0; x < r.length; x++) { var ch = r.charAt(x); if (ch !== ".") s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + g.sym[ch] + '"/>'; } });
+      return s + "</svg>";
+    }
+    var STAR_C = gridSvg(GRID_STAR), HOLLOW = gridSvg(GRID_HOLLOW);
 
-    /* 기록 계산: 하루 비면 연속이 끊기되, 바로 다음 날 기록하면 캐릭터가 한 번 넘어가 줘요(7일에 한 번까지) */
+    /* 접속한 날을 출석부(seen)에 한 줄 적어둬요. 앱을 열 때, 다른 화면에서 돌아올 때마다 오늘 날짜가 들어가요 */
+    function markSeen() {
+      try {
+        if (!currentUser && !guestMode) return;
+        ensure();
+        var t = todayISO();
+        if (state.seen.indexOf(t) < 0) { state.seen.push(t); saveLocal(); }
+      } catch (e) {}
+    }
+
+    /* 하루를 이렇게 나눠요
+       기록한 날 · 무지출(접속했지만 기록 없음) · 접속 안 한 날(연속 끊김, 7일에 한 번 봐줌).
+       캐시는 날마다 최대 1개: 그날 안에 입력한 기록(하트) 또는 저녁에 '안 썼어요'라고 답한 날(별).
+       나중에 몰아서 적은 기록은 가계부에만 들어가고 연속 기록·캐시는 바뀌지 않아요 */
     function calc() {
       ensure();
-      var rec = {}, spent = {}, hasOut = {}, tx = state.transactions, today = todayISO(), i;
+      var tx = state.transactions, today = todayISO(), rec = {}, hasOut = {}, spent = {}, heart = {}, ans = {}, seenM = {}, i;
       for (i = 0; i < tx.length; i++) {
         var t = tx[i];
-        if (t.type === "in" || t.type === "out") { rec[t.date] = 1; if (t.type === "out") { hasOut[t.date] = 1; spent[t.date] = (spent[t.date] || 0) + t.amount; } }
+        if (t.type !== "in" && t.type !== "out") continue;
+        rec[t.date] = 1;
+        if (t.type === "out") { hasOut[t.date] = 1; spent[t.date] = (spent[t.date] || 0) + t.amount; }
+        if (Number.isFinite(t.createdAt) && localDay(t.createdAt) === t.date) heart[t.date] = 1;
       }
-      var ns = {};
-      state.noSpend.forEach(function (d) { if (!hasOut[d]) { rec[d] = 1; ns[d] = 1; } });
-      var dates = Object.keys(rec).filter(function (d) { return d <= today; }).sort();
-      var out = { status: {}, streak: 0, total: dates.length, rec: rec, spent: spent, ns: ns, nsCount: 0 };
-      Object.keys(ns).forEach(function (d) { if (d <= today) out.nsCount++; });
-      if (!dates.length) return out;
-      var st = out.status, streak = 0, lastF = null;
-      for (var d = dates[0]; d <= today; d = addDays(d, 1)) {
-        if (rec[d]) { st[d] = "rec"; streak++; continue; }
-        if (d === today) continue;
-        var prev = st[addDays(d, -1)], okF = prev === "rec" && (!lastF || diffDays(lastF, d) >= 7);
-        if (okF && rec[addDays(d, 1)]) { st[d] = "forgive"; lastF = d; continue; }
-        if (okF && addDays(d, 1) === today) { st[d] = "pending"; continue; }
-        st[d] = "miss"; streak = 0;
+      state.nsAns.forEach(function (d) { if (d <= today) ans[d] = 1; });
+      state.seen.forEach(function (d) { if (d <= today) seenM[d] = 1; });
+      function counted(d) { if (d === today) return !!(rec[d] || ans[d]); return !!(seenM[d] || heart[d] || ans[d]); }
+      var coinDay = {}, firstD = null;
+      Object.keys(heart).forEach(function (d) { if (d <= today) coinDay[d] = 1; });
+      Object.keys(ans).forEach(function (d) { coinDay[d] = 1; });
+      [seenM, heart, ans].forEach(function (m) { Object.keys(m).forEach(function (d) { if (d <= today && (firstD === null || d < firstD)) firstD = d; }); });
+      var out = { status: {}, cnt: {}, streak: 0, total: 0, rec: rec, spent: spent, hasOut: hasOut, heart: heart, ans: ans, ns: {}, nsCount: 0, coinDay: coinDay, cashDays: Object.keys(coinDay).length };
+      var totalSet = {};
+      Object.keys(rec).forEach(function (d) { if (d <= today) totalSet[d] = 1; });
+      if (firstD) {
+        var st = out.status, streak = 0, lastF = null;
+        for (var d = firstD; d <= today; d = addDays(d, 1)) {
+          if (counted(d)) { st[d] = "ok"; out.cnt[d] = 1; totalSet[d] = 1; streak++; if (!rec[d]) { out.ns[d] = 1; out.nsCount++; } continue; }
+          if (d === today) continue;
+          var prev = st[addDays(d, -1)], okF = prev === "ok" && (!lastF || diffDays(lastF, d) >= 7), nx = addDays(d, 1);
+          if (okF && nx <= today && counted(nx)) { st[d] = "forgive"; lastF = d; continue; }
+          if (okF && nx === today) { st[d] = "pending"; continue; }
+          st[d] = "miss"; streak = 0;
+        }
+        out.streak = streak;
       }
-      out.streak = streak;
+      out.total = Object.keys(totalSet).length;
       return out;
     }
+    function cash() { ensure(); return Math.max(0, calc().cashDays - state.coinSpent); }
     function avgOthers(c) {
       var today = todayISO(), sum = 0, n = 0;
-      Object.keys(c.rec).forEach(function (d) { if (d !== today && d < today) { n++; sum += c.spent[d] || 0; } });
+      Object.keys(c.rec).forEach(function (d) { if (d < today) { n++; sum += c.spent[d] || 0; } });
       return n ? Math.round(sum / n) : null;
     }
     function won(n) { return Math.round(n).toLocaleString("ko-KR") + "원"; }
 
-    /* 오늘 기록이 생겼을 때: 첫 기록이면 동전(봐줌/끊김이면 없음), 아니면 금액만 갱신 */
-    function onToday() {
+    /* 오늘 날짜로 기록이 생겼을 때: 오늘 첫 캐시면 연출(어제가 봐준 날/끊김이면 안내 포함), 아니면 금액만 갱신 */
+    function onToday(pre) {
       ensure();
-      var today = todayISO(), ui = getUI(), c = calc();
-      if (state.coins[today] === undefined) {
-        var y = c.status[addDays(today, -1)], kind = "record";
-        if (y === "forgive") kind = "forgive"; else if (y === "miss" && c.total > 1) kind = "broken";
-        state.coins[today] = kind === "record" ? Math.floor(Math.random() * PHRASES.length) : -1;
+      var today = todayISO(), ui = getUI();
+      if (!pre || !pre.coin) {
+        var y = pre ? pre.ystat : null, kind = "record";
+        if (y === "forgive" || y === "pending") kind = "forgive"; else if (y === "miss" && pre && pre.total > 0) kind = "broken";
         ui.evt = { kind: kind, date: today };
-        saveState();
       } else if (!(ui.evt && ui.evt.date === today && !ui.evt.viewed)) {
         ui.evt = { kind: "again", date: today };
       }
@@ -2795,8 +2871,10 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
 
     var _add = addTransaction;
     addTransaction = function (item, type, amount, memo, date) {
+      var today = todayISO(), pre = null;
+      try { if (type !== "adjust" && (date || today) === today) { var c0 = calc(); pre = { coin: !!c0.coinDay[today], ystat: c0.status[addDays(today, -1)], total: c0.total }; } } catch (e) {}
       _add.apply(this, arguments);
-      try { if (type !== "adjust" && (date || todayISO()) === todayISO()) onToday(); } catch (e) {}
+      try { if (type !== "adjust" && (date || today) === today) onToday(pre); } catch (e) {}
       refreshBang();
     };
     var _del = deleteTransaction;
@@ -2814,10 +2892,11 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
       refreshBang();
     };
     var _render = render;
-    render = function () { var r = _render.apply(this, arguments); try { if (!state.transactions.length && !(state.noSpend && state.noSpend.length)) { var u = getUI(); if (u.badge || u.evt) { u.badge = false; u.evt = null; setUI(u); } } refreshBang(); } catch (e) {} return r; };
+    render = function () { markSeen(); var r = _render.apply(this, arguments); try { if (!state.transactions.length && !(state.nsAns && state.nsAns.length)) { var u = getUI(); if (u.badge || u.evt) { u.badge = false; u.evt = null; setUI(u); } } refreshBang(); } catch (e) {} return r; };
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { markSeen(); } });
 
     /* ---------- 화면 ---------- */
-    var ov = null, isOpen = false, sel = null, tw = null, timers = [], pages = [], pi = 0, full = "", coinAtEnd = false, coinPlayed = false, shownCash = 0;
+    var ov = null, isOpen = false, sel = null, tw = null, timers = [], pages = [], pi = 0, full = "", coinAtEnd = false, coinPlayed = false, coinStar = false, askAtEnd = false;
     var REDUCE = false; try { REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
     function $(id) { return document.getElementById(id); }
     function clearT() { if (tw) { clearInterval(tw); tw = null; } timers.forEach(clearTimeout); timers = []; }
@@ -2828,17 +2907,18 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         '<div class="lgs-chip lgs-px" id="lgsChip" role="img"><span class="lgs-chip-ic">' + COIN_C + '</span><b id="lgsCash">0</b></div>' +
         '<img class="lgs-char" src="./char.png" alt="" />' +
         '<button type="button" class="lgs-msg lgs-px" id="lgsMsg"><span id="lgsText"></span><i class="lgs-arrow" id="lgsArrow">▼</i></button>' +
+        '<div class="lgs-ask hidden" id="lgsAsk"><button type="button" class="lgs-ask-btn lgs-px" data-a="no">안 썼어요</button><button type="button" class="lgs-ask-btn lgs-px" data-a="later">아직이요</button></div>' +
         '<div class="lgs-coinrow hidden" id="lgsCoinRow"><span class="lgs-coin" id="lgsCoin"></span><div class="lgs-phrase lgs-px hidden" id="lgsPhrase"></div></div>' +
-        '</div><button type="button" class="lgs-ns hidden" id="lgsNs"></button><div class="lgs-card" id="lgsCard"></div></div>';
+        '</div><div class="lgs-card" id="lgsCard"></div></div>';
       document.body.appendChild(ov);
       $("lgsBack").onclick = close;
       $("lgsMsg").onclick = tap;
-      $("lgsNs").onclick = onNsClick;
+      Array.prototype.forEach.call(ov.querySelectorAll(".lgs-ask-btn"), function (b) { b.onclick = function () { onAsk(b.getAttribute("data-a")); }; });
       ov.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
     }
     function open() {
       if (!ov) build();
-      ensure();
+      ensure(); markSeen();
       var ui = getUI(), today = todayISO(), evt = (ui.evt && ui.evt.date === today && !ui.evt.viewed) ? ui.evt : null;
       if (evt) { evt.viewed = true; ui.evt = evt; }
       ui.badge = false; setUI(ui); refreshBang();
@@ -2855,103 +2935,112 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     })();
 
     function setCash(n, pop) {
-      var el = $("lgsCash"); if (!el) return; el.textContent = String(n); $("lgsChip").setAttribute("aria-label", "하트캐시 " + n);
+      var el = $("lgsCash"); if (!el) return; el.textContent = String(n); $("lgsChip").setAttribute("aria-label", "캐시 " + n);
       if (pop) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
     }
     function renderCard() {
-      var c = calc(), today = todayISO(), now = new Date(), dow = parse(today).getDay();
+      var c = calc(), today = todayISO(), dow = parse(today).getDay();
       var weekStart = addDays(today, -dow), start = addDays(weekStart, -21), cells = "";
       for (var i = 0; i < 28; i++) {
-        var d = addDays(start, i), p = d.split("-"), cls = "lgs-cell", st = c.status[d];
-        if (d > today) cls += " future"; else if (c.rec[d]) cls += c.ns[d] ? " ns" : " rec"; else if (st === "forgive") cls += " forgive";
+        var d = addDays(start, i), p = d.split("-"), cls = "lgs-cell", st = c.status[d], mk = "", dim = false, what = "";
+        if (d > today) { cls += " future"; what = "아직 오지 않은 날"; }
+        else if (c.rec[d] && c.cnt[d]) { mk = COIN_C; dim = !c.coinDay[d]; what = "기록한 날"; }
+        else if (c.ns[d]) { mk = STAR_C; dim = !c.ans[d]; what = "무지출"; }
+        else if (st === "forgive") { mk = HOLLOW; what = "봐준 날"; }
+        else if (c.rec[d] || ((st === "miss" || st === "pending") && d !== today)) { mk = '<i class="lgs-dotm"></i>'; what = "접속 없음"; }
         if (d === today) cls += " today"; if (d === sel) cls += " sel";
         var label = (+p[1]) + "/" + (+p[2]), num = (i === 0 || +p[2] === 1) ? label : String(+p[2]);
-        cells += '<button type="button" class="' + cls + '" data-d="' + d + '" aria-label="' + (+p[1]) + '월 ' + (+p[2]) + '일"><span class="lgs-num">' + num + '</span></button>';
+        cells += '<button type="button" class="' + cls + '" data-d="' + d + '" aria-label="' + (+p[1]) + '월 ' + (+p[2]) + '일 ' + what + '"><span class="lgs-num">' + num + '</span><span class="lgs-mk' + (dim ? " dim" : "") + '">' + mk + '</span></button>';
       }
       $("lgsCard").innerHTML = '<div class="lgs-sum"><div><div class="lgs-sum-l">연속 기록</div><div class="lgs-big' + (c.streak ? "" : " zero") + '">' + c.streak + '<small>일</small></div></div>' +
-        '<div class="lgs-sum-r"><span>알뜰한 날 <b>' + c.nsCount + '일</b></span><span>총 기록 <b>' + c.total + '일</b></span></div></div>' +
+        '<div class="lgs-sum-r"><span>무지출 <b>' + c.nsCount + '일</b></span><span>총 기록 <b>' + c.total + '일</b></span></div></div>' +
         '<div class="lgs-dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="lgs-grid">' + cells + '</div>';
       Array.prototype.forEach.call($("lgsCard").querySelectorAll("[data-d]"), function (b) {
         b.onclick = function () { sel = b.getAttribute("data-d"); renderCard(); showDay(sel, null); };
       });
-      var nsBtn = $("lgsNs");
-      if (!c.rec[today]) { nsBtn.textContent = "오늘은 쓴 게 없어요 · 무지출 기록"; nsBtn.className = "lgs-ns"; nsBtn.setAttribute("data-mode", "add"); }
-      else if (c.ns[today]) { nsBtn.textContent = "무지출 기록 취소"; nsBtn.className = "lgs-ns sub"; nsBtn.setAttribute("data-mode", "undo"); }
-      else nsBtn.className = "lgs-ns hidden";
     }
-    function onNsClick() {
-      var mode = $("lgsNs").getAttribute("data-mode"), today = todayISO();
-      ensure();
-      if (mode === "add") {
-        var c0 = calc(); if (c0.rec[today]) return;
-        if (state.noSpend.indexOf(today) < 0) state.noSpend.push(today);
-        saveState(); onToday(); render();
-        var ui = getUI(), evt = (ui.evt && ui.evt.date === today && !ui.evt.viewed) ? ui.evt : null;
-        if (evt) { evt.viewed = true; ui.evt = evt; } ui.badge = false; setUI(ui); refreshBang();
-        sel = today; renderCard(); showDay(today, evt);
-      } else if (mode === "undo") {
-        state.noSpend = state.noSpend.filter(function (d) { return d !== today; });
-        saveState(); render(); var u = getUI(); u.badge = false; setUI(u); refreshBang();
-        sel = today; renderCard(); showDay(today, null);
-      }
-    }
-
     function amtPage(c) {
-      var today = todayISO(), s = c.spent[today] || 0, t = "오늘은 " + won(s) + " 썼어요.";
-      var avg = avgOthers(c);
-      if (s > 0 && avg !== null && s !== avg) t += "\n평균보다 " + won(Math.abs(s - avg)) + " " + (s < avg ? "적어요." : "많아요.");
+      var today = todayISO(), s = c.spent[today] || 0;
+      if (!c.hasOut[today]) return "오늘은 지출이 없어요.";
+      var t = "오늘은 " + won(s) + " 썼어요.", avg = avgOthers(c);
+      if (avg !== null && s !== avg) t += "\n평균보다 " + won(Math.abs(s - avg)) + " " + (s < avg ? "적어요." : "많아요.");
       return t;
     }
     function dayLabel(d) { var p = d.split("-"); return d === addDays(todayISO(), -1) ? "어제" : (+p[1]) + "월 " + (+p[2]) + "일"; }
     function pagesFor(d, evt, c) {
-      var today = todayISO();
+      var today = todayISO(), ui = getUI();
       if (d > today) return { pages: ["아직 오지 않은 날이에요."] };
       if (d !== today) {
-        if (c.rec[d]) {
-          var y = d === addDays(today, -1), s = c.spent[d] || 0;
-          return { pages: [dayLabel(d) + " 기록이에요.", c.ns[d] ? (y ? "어제는 지갑이 쉬었어요." : "그날은 지갑이 쉬었어요.") : ((y ? "어제는 " : "그날은 ") + won(s) + " 썼어요.")] };
+        var y = d === addDays(today, -1), s = c.spent[d] || 0, w = y ? "어제는 " : "그날은 ";
+        if (c.rec[d] && c.cnt[d]) {
+          var amt = c.hasOut[d] ? w + won(s) + " 썼어요." : w + "지출이 없었어요.";
+          return { pages: [dayLabel(d) + " 기록이에요.", c.coinDay[d] ? amt : amt + "\n나중에 적어서 캐시는 없어요."] };
         }
+        if (c.ns[d]) return { pages: [c.ans[d] ? (w + "지갑이 쉬었어요.\n별 캐시를 받았어요.") : (w + "무지출이었어요.\n앱은 열었지만 기록이 없었어요.")] };
         if (c.status[d] === "forgive") return { pages: ["이날은 제가 넘어간 날이에요."] };
-        return { pages: ["이날은 기록이 없어요."] };
+        if (c.rec[d]) return { pages: ["이날은 접속하지 않았어요.", "나중에 적은 기록이 있어요.\n" + (c.hasOut[d] ? won(s) + " 썼어요." : "지출은 없어요.")] };
+        return { pages: ["이날은 접속하지 않았어요."] };
       }
-      if (!c.rec[today]) return { pages: ["오늘은 아직 기록이 없어요."] };
-      var isNs = !!c.ns[today], res = [], coin = false;
-      if (evt && evt.kind === "record" && state.coins[today] >= 0) {
-        if (isNs) res.push("오늘은 지갑이 쉬었네요.\n알뜰한 하루였어요!"); else res.push("오늘도 기록 완료!");
+      if (!c.rec[today] && !c.ans[today]) {
+        if (new Date().getHours() >= 20 && ui.ask !== today) return { pages: ["오늘은 쓴 게 없네요?"], ask: true };
+        return { pages: ["오늘은 아직 기록이 없어요."] };
+      }
+      var k = evt && evt.kind, earned = !!(k && k !== "again" && c.coinDay[today]), isNs = !c.rec[today], res = [], coin = false, star = false;
+      if (earned && k === "star") {
+        res.push("오늘은 지갑이 쉬었네요.\n무지출 하루였어요!");
         if (MILE[c.streak]) res.push(MILE[c.streak]);
-        if (!isNs) res.push(amtPage(c));
-        res.push("동전을 열어봤어요!"); coin = true;
-      } else if (evt && evt.kind === "forgive") {
-        res.push("어제는 기록이 없었지만", "이번엔 제가 넘어갈게요~", "연속 " + c.streak + "일 그대로 이어졌어요!");
-        res.push(isNs ? "오늘은 지갑이 쉬었네요." : amtPage(c));
-      } else if (evt && evt.kind === "broken") {
-        res.push("잠깐 쉬었어요. 다시 해봐요~", "지금까지 총 " + c.total + "일 기록했어요!");
-        res.push(isNs ? "오늘은 지갑이 쉬었네요." : amtPage(c));
+        res.push("별 캐시를 열어봤어요!"); coin = true; star = true;
+      } else if (earned && k === "record") {
+        res.push("오늘도 기록 완료!");
+        if (MILE[c.streak]) res.push(MILE[c.streak]);
+        res.push(amtPage(c), "동전을 열어봤어요!"); coin = true;
+      } else if (earned && k === "forgive") {
+        res.push("어제는 기록이 없었지만", "이번엔 제가 넘어갈게요~", "연속 " + c.streak + "일 그대로 이어졌어요!", amtPage(c), "동전을 열어봤어요!"); coin = true;
+      } else if (earned && k === "broken") {
+        res.push("잠깐 쉬었어요. 다시 해봐요~", "지금까지 총 " + c.total + "일 기록했어요!", amtPage(c), "동전을 열어봤어요!"); coin = true;
       } else res.push(isNs ? "오늘은 지갑이 쉬었네요." : amtPage(c));
-      return { pages: res, coin: coin };
+      return { pages: res, coin: coin, star: star };
     }
+    function coinSvg(isStar, open) { return isStar ? STAR_C : (open ? COIN_O : COIN_C); }
     function showDay(d, evt) {
       clearT(); ensure();
-      var c = calc(), today = todayISO(), r = pagesFor(d, evt, c), cidx = state.coins[today];
-      pages = r.pages; pi = 0; coinAtEnd = !!r.coin; coinPlayed = false;
+      var c = calc(), today = todayISO(), r = pagesFor(d, evt, c);
+      pages = r.pages; pi = 0; coinAtEnd = !!r.coin; coinStar = !!r.star; askAtEnd = !!r.ask; coinPlayed = false;
       var row = $("lgsCoinRow"), ph = $("lgsPhrase");
+      $("lgsAsk").classList.add("hidden");
       $("lgsCoin").className = "lgs-coin"; $("lgsCoin").innerHTML = ""; ph.className = "lgs-phrase lgs-px hidden"; ph.textContent = "";
-      var base = cash();
-      if (d === today && c.rec[today] && cidx >= 0 && !coinAtEnd) {
-        row.classList.remove("hidden"); $("lgsCoin").innerHTML = COIN_O; ph.classList.remove("hidden"); ph.textContent = phraseOf(cidx); setCash(base, false);
+      var base = Math.max(0, c.cashDays - state.coinSpent);
+      if (d === today && c.coinDay[today] && !coinAtEnd) {
+        row.classList.remove("hidden"); $("lgsCoin").innerHTML = coinSvg(!c.rec[today], true); ph.classList.remove("hidden"); ph.textContent = phraseOf(phraseIdx(today)); setCash(base, false);
       } else if (coinAtEnd) { row.classList.add("hidden"); setCash(Math.max(0, base - 1), false); }
       else { row.classList.add("hidden"); setCash(base, false); }
       startPage();
     }
+    function onAsk(a) {
+      var today = todayISO(), ui = getUI();
+      $("lgsAsk").classList.add("hidden");
+      if (a === "no") {
+        ensure(); if (state.nsAns.indexOf(today) < 0) state.nsAns.push(today);
+        saveState(); render();
+        ui = getUI(); ui.evt = { kind: "star", date: today, viewed: true }; ui.badge = false; setUI(ui); refreshBang();
+        sel = today; renderCard(); showDay(today, ui.evt);
+      } else {
+        ui.ask = today; setUI(ui);
+        clearT(); pages = ["알겠어요!\n기록하면 알려주세요."]; pi = 0; coinAtEnd = false; askAtEnd = false;
+        startPage();
+      }
+    }
     function startPage() {
       full = pages[pi]; var t = $("lgsText"), ar = $("lgsArrow"); ar.classList.add("hidden");
+      timers.forEach(clearTimeout); timers = [];
       if (tw) { clearInterval(tw); tw = null; }
       if (REDUCE) { t.textContent = full; pageDone(); return; }
       t.textContent = ""; var pos = 0;
       tw = setInterval(function () { pos++; t.textContent = full.slice(0, pos); if (pos >= full.length) { clearInterval(tw); tw = null; pageDone(); } }, 38);
     }
     function pageDone() {
-      if (pi < pages.length - 1) $("lgsArrow").classList.remove("hidden");
+      if (pi < pages.length - 1) { $("lgsArrow").classList.remove("hidden"); timers.push(setTimeout(function () { if (!tw && pi < pages.length - 1) { pi++; startPage(); } }, 1700)); }
+      else if (askAtEnd) { $("lgsAsk").classList.remove("hidden"); }
       else if (coinAtEnd && !coinPlayed) { coinPlayed = true; timers.push(setTimeout(coinSeq, 380)); }
     }
     function tap() {
@@ -2959,12 +3048,12 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
       if (pi < pages.length - 1) { pi++; startPage(); }
     }
     function coinSeq() {
-      var today = todayISO(), idx = state.coins[today]; if (!(idx >= 0)) return;
+      var today = todayISO(); if (!calc().coinDay[today]) return;
       $("lgsCoinRow").classList.remove("hidden");
-      var co = $("lgsCoin"); co.innerHTML = COIN_C; co.className = "lgs-coin pop";
+      var co = $("lgsCoin"); co.innerHTML = coinSvg(coinStar, false); co.className = "lgs-coin pop";
       timers.push(setTimeout(function () {
-        co.innerHTML = COIN_O; co.className = "lgs-coin pop";
-        var ph = $("lgsPhrase"), txt = phraseOf(idx); ph.classList.remove("hidden"); ph.classList.add("pop"); ph.textContent = "";
+        co.innerHTML = coinSvg(coinStar, true); co.className = "lgs-coin pop";
+        var ph = $("lgsPhrase"), txt = phraseOf(phraseIdx(today)); ph.classList.remove("hidden"); ph.classList.add("pop"); ph.textContent = "";
         setCash(cash(), true);
         if (REDUCE) { ph.textContent = txt; return; }
         var p = 0; tw = setInterval(function () { p++; ph.textContent = txt.slice(0, p); if (p >= txt.length) { clearInterval(tw); tw = null; } }, 42);
