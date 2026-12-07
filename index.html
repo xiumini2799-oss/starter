@@ -691,6 +691,9 @@
   .lg-hero-btn .lg-hero-char { position: static; display: block; right: auto; bottom: auto; pointer-events: none; }
   .lg-hero-bang { position: absolute; left: 23px; top: 5px; width: 6px; height: 15px; color: var(--ink); line-height: 0; pointer-events: none; }
   .lg-hero-bang svg { display: block; }
+  .lg-hero-bang { animation: lgBangFloat 1.5s ease-in-out infinite; }
+  @keyframes lgBangFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .lg-hero-bang { animation: none; } }
   .lg-hero-bang.hidden { display: none; }
   .lg-total-panel .lg-total-value { width: fit-content; max-width: 100%; }
   html.lgs-lock, html.lgs-lock body { overflow: hidden; }
@@ -702,9 +705,9 @@
   .lgs-body { flex: 1; overflow-y: auto; padding: 4px 16px calc(28px + env(safe-area-inset-bottom)); max-width: 560px; width: 100%; margin: 0 auto; box-sizing: border-box; }
   .lgs-px { font-family: 'Galmuri11','Noto Sans KR',sans-serif; background: var(--tile); color: var(--ink); box-shadow: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink); margin: 2px; }
   .lgs-stage { position: relative; background: var(--surface); border-radius: 24px; padding: 14px 16px 18px; display: flex; flex-direction: column; align-items: center; }
-  .lgs-chip { position: absolute; top: 16px; right: 18px; width: 76px; height: 28px; box-sizing: border-box; padding: 0 8px 0 6px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
-  .lgs-chip-l { font-size: 12px; letter-spacing: -0.02em; } .lgs-coin svg { width: 100%; height: 100%; display: block; }
-  .lgs-chip b { font-weight: 400; font-size: 14px; font-variant-numeric: tabular-nums; text-shadow: .6px 0 0 currentColor; }
+  .lgs-chip { position: absolute; top: 16px; right: 18px; width: 64px; height: 24px; box-sizing: border-box; padding: 0 7px 0 6px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .lgs-chip-l { font-size: 11px; letter-spacing: -0.02em; } .lgs-coin svg { width: 100%; height: 100%; display: block; }
+  .lgs-chip b { font-weight: 400; font-size: 13px; font-variant-numeric: tabular-nums; text-shadow: .6px 0 0 currentColor; }
   :root[data-theme="dark"] .lgs-chip { background: #34353C; }
   .lgs-char { height: 210px; width: auto; image-rendering: pixelated; margin-top: 18px; margin-bottom: -2px; position: relative; z-index: 1; pointer-events: none; }
   .lgs-msg { width: calc(100% - 8px); text-align: left; border: 0; padding: 12px 14px; font-size: 14px; line-height: 1.65; min-height: 74px; box-sizing: border-box; position: relative; z-index: 2; white-space: pre-line; word-break: keep-all; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -744,10 +747,15 @@
   .lg-date-wrap { display: flex; align-items: center; flex: none; gap: 2px; }
   .lg-date-chip { position: relative; display: flex; align-items: center; flex: none; height: 34px; padding: 0 10px; border-radius: 12px; background: var(--tile); color: var(--ink-soft); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: pointer; }
   .lg-date-chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; cursor: pointer; font-size: 16px; }
-  .lg-date-chip { background: transparent; gap: 5px; padding: 0 6px; }
-  .lg-date-chip.on { background: var(--tile); color: var(--ink); font-weight: 800; padding: 0 10px; }
-  .lg-date-chip:not(.on) #dateChipTxt { display: none; }
+  .lg-date-chip { background: transparent; gap: 0; padding: 0 6px; }
+  .lg-date-chip #dateChipTxt { display: none; }
   .lg-date-chip svg { display: block; }
+  .lg-date-chip.on { background: rgba(255, 122, 69, .18); color: #FF7A45; }
+  .lg-date-chip.on::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #FF7A45; }
+  .lg-quick-input:focus::placeholder { color: transparent; }
+  .lg-date-pop { position: fixed; z-index: 9000; background: var(--surface); color: var(--ink); border-radius: 10px; padding: 7px 11px; box-shadow: 0 6px 20px rgba(0,0,0,.26), 0 0 0 1px rgba(128,128,128,.22); font-size: 12px; line-height: 1.3; white-space: nowrap; pointer-events: none; }
+  .lg-date-pop.hidden { display: none; }
+  .lg-date-pop b { color: #FF7A45; font-size: 12px; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -1336,7 +1344,7 @@
 
   /* 키캡으로 항목 고르기 → 내용·금액만 입력 */
   var selectedItem = null, bubbleDraft = "", bubbleFresh = false, refocusBubble = false;
-  var entryDate = null; /* 과거 날짜를 골라두면 다음 입력도 그 날짜로 저장돼요 (앱을 닫거나 다른 화면으로 가면 오늘로 돌아와요) */
+  var entryDate = null; /* 과거 날짜를 골라두면 다음 입력도 그 날짜로 저장돼요 (다른 화면을 잠깐 보고 와도 유지돼요. 누르면 설정한 날짜가 보이고, 한 번 더 누르면 취소돼요. 앱을 다시 켜면 오늘로 돌아와요) */
   function entryDateISO() { return entryDate || todayISO(); }
   (function setupEntryDate() {
     var inp = document.getElementById("entryDate"), chip = document.getElementById("dateChip"), txt = document.getElementById("dateChipTxt");
@@ -1346,13 +1354,34 @@
       inp.max = todayISO();
       if (entryDate && entryDate > todayISO()) entryDate = null;
       inp.value = entryDate || "";
-      chip.classList.toggle("on", !!entryDate); inp.style.pointerEvents = entryDate ? "none" : ""; chip.setAttribute("aria-label", entryDate ? "선택한 날짜 취소하고 오늘로 돌아가기" : "기록할 날짜 고르기");
+      chip.classList.toggle("on", !!entryDate); inp.style.pointerEvents = entryDate ? "none" : ""; chip.setAttribute("aria-label", entryDate ? "기록 날짜 " + entryDate + " 설정됨. 눌러서 확인하거나 취소" : "기록할 날짜 고르기"); if (!entryDate) hidePop();
       if (entryDate) { var p = entryDate.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]); txt.textContent = (+p[1]) + "/" + (+p[2]) + "(" + W[dt.getDay()] + ")"; } else txt.textContent = "오늘";
     }
     inp.addEventListener("focus", function () { inp.max = todayISO(); });
     inp.addEventListener("change", function () { var v = inp.value; entryDate = (v && /^\d{4}-\d{2}-\d{2}$/.test(v) && v < todayISO()) ? v : null; paint(); });
-    chip.addEventListener("click", function (e) { if (entryDate) { e.preventDefault(); entryDate = null; paint(); } }); /* 날짜를 골라 둔 상태에서 한 번 더 누르면 오늘로 돌아가요 */
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { entryDate = null; paint(); } });
+    /* 날짜를 골라 둔 상태에서 달력 버튼을 누르면 설정한 날짜를 보여주고, 바꾸거나 오늘로 되돌릴 수 있어요 */
+    var pop = document.createElement("div"); pop.className = "lg-date-pop hidden"; pop.id = "datePop";
+    pop.innerHTML = '<b id="datePopTxt"></b>로 저장 중';
+    document.body.appendChild(pop);
+    var popTimer = null;
+    function hidePop() { pop.classList.add("hidden"); clearTimeout(popTimer); }
+    function showPop() {
+      document.getElementById("datePopTxt").textContent = txt.textContent;
+      pop.classList.remove("hidden");
+      var r = chip.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+      var left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right - pw)), top = r.top - ph - 8;
+      if (top < 8) top = r.bottom + 8;
+      pop.style.left = left + "px"; pop.style.top = top + "px";
+      clearTimeout(popTimer); popTimer = setTimeout(hidePop, 2600);
+    }
+    /* 날짜를 설정한 상태에서 달력 버튼을 누르면 설정한 날짜를 잠깐 보여주고, 안내가 떠 있을 때 한 번 더 누르면 취소돼요 */
+    chip.addEventListener("click", function (e) {
+      if (!entryDate) return;
+      e.preventDefault();
+      if (pop.classList.contains("hidden")) showPop(); else { entryDate = null; paint(); }
+    });
+    inp.addEventListener("cancel", function () { paint(); }); inp.addEventListener("blur", function () { paint(); });
+    document.addEventListener("pointerdown", function (e) { if (!pop.classList.contains("hidden") && !pop.contains(e.target) && !chip.contains(e.target)) hidePop(); });
     paint();
   })();
   function parseEntry(raw) {
@@ -2986,7 +3015,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
           var amt = c.hasOut[d] ? w + won(s) + " 썼어요." : w + "지출이 없었어요.";
           return { pages: c.coinDay[d] ? [dayLabel(d) + " 기록이에요.", amt] : [dayLabel(d) + " 기록이에요.", amt, "그날 바로 적으면 캐시를 받아요.\n이날은 나중에 적은 기록이에요."] };
         }
-        if (c.ns[d]) return { pages: [c.ans[d] ? (w + "지갑이 쉬었어요.\n별 캐시를 받았어요.") : "이날은 소비가 없었던 것 같아요.\n연속 기록은 이어졌어요."] };
+        if (c.ns[d]) return { pages: [c.ans[d] ? (w + "지갑이 쉬었어요.\n별 캐시를 받았어요.") : "이날은 무지출 한 날이에요.\n연속 기록은 이어졌어요."] };
         if (c.status[d] === "forgive") return { pages: ["이날은 제가 넘어간 날이에요."] };
         if (c.rec[d]) return { pages: ["이날은 접속하지 않았어요.", "나중에 적은 기록이 있어요.\n" + (c.hasOut[d] ? won(s) + " 썼어요." : "지출은 없어요.")] };
         return { pages: ["이날은 접속하지 않았어요."] };
