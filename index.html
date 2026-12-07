@@ -751,11 +751,29 @@
   .lg-date-chip #dateChipTxt { display: none; }
   .lg-date-chip svg { display: block; }
   .lg-date-chip.on { background: rgba(255, 122, 69, .18); color: #FF7A45; }
-  .lg-date-chip.on::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #FF7A45; }
   .lg-quick-input:focus::placeholder { color: transparent; }
   .lg-date-pop { position: fixed; z-index: 9000; background: var(--surface); color: var(--ink); border-radius: 10px; padding: 7px 11px; box-shadow: 0 6px 20px rgba(0,0,0,.26), 0 0 0 1px rgba(128,128,128,.22); font-size: 12px; line-height: 1.3; white-space: nowrap; pointer-events: none; }
   .lg-date-pop.hidden { display: none; }
   .lg-date-pop b { color: #FF7A45; font-size: 12px; font-weight: 800; }
+
+  /* 내역 수정 폼(밑줄형): 칸 배경 없이 밑줄만, 항목은 알약, 취소·저장은 오른쪽 아래 */
+  .lg-tx-edit-row { gap: 0; padding: 8px 0 12px; }
+  .lg-tx-edit-row .lg-tx-edit-fields { display: block; width: 100%; }
+  .lg-tx-edit-row .ue-top { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  .lg-tx-edit-row .ue-u { position: relative; display: flex; align-items: center; justify-content: space-between; height: 40px; width: 100%; box-sizing: border-box; padding: 0 2px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink-soft) 40%, transparent); border-radius: 0; background: transparent; color: var(--ink); font-size: 14px; font-family: inherit; min-width: 0; outline: none; }
+  .lg-tx-edit-row .ue-u:focus-within, .lg-tx-edit-row input.ue-u:focus { border-bottom-color: var(--ink); }
+  .lg-tx-edit-row .ue-amt { text-align: right; font-weight: 700; font-size: 16px; }
+  .lg-tx-edit-row .ue-date { color: var(--ink); }
+  .lg-tx-edit-row .ue-date svg { color: var(--ink-soft); flex: none; }
+  .lg-tx-edit-row .ue-memo { margin-top: 2px; }
+  .lg-tx-edit-row .ue-ov { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; font-size: 16px; cursor: pointer; }
+  .lg-tx-edit-row .ue-foot { width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .lg-tx-edit-row .ue-chip { position: relative; display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: 15px; background: var(--tile); color: var(--ink); font-size: 13px; font-weight: 700; max-width: 52%; overflow: hidden; }
+  .lg-tx-edit-row .ue-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lg-tx-edit-row .ue-chip svg { flex: none; color: var(--ink-soft); }
+  .lg-tx-edit-row .lg-tx-edit-btns { display: flex; align-items: center; gap: 4px; }
+  .lg-tx-edit-row .lg-tx-edit-btns button { flex: none; height: 32px; padding: 0 18px; border: 0; border-radius: 16px; font-size: 13px; font-weight: 700; background: var(--ink); color: var(--surface); cursor: pointer; }
+  .lg-tx-edit-row .lg-tx-edit-btns button.cancel { background: transparent; color: var(--ink-soft); font-weight: 600; padding: 0 12px; }
 </style>
 </head>
 <body>
@@ -2154,6 +2172,8 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     const rounded = Math.round(num * 10) / 10;
     return (rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(1)) + "%";
   }
+  const UE_CAL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  const UE_CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   function formatDateLabel(dateStr) {
     const d = new Date(dateStr + "T00:00:00");
     const weekdays = ["일","월","화","수","목","금","토"];
@@ -2419,14 +2439,20 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
                 if (editingTxId === t.id) {
                   return '<div class="lg-tx-item lg-tx-edit-row">' +
                     '<div class="lg-tx-edit-fields">' +
-                      '<select class="lg-tx-edit-input lg-tx-edit-item" data-tx="' + t.id + '" id="edit-item-' + t.id + '">' + state.items.map((x) => '<option value="' + esc(x.name) + '"' + (x.name === t.item ? ' selected' : '') + '>' + esc(x.name) + '</option>').join("") + '</select>' +
-                      '<input type="date" class="lg-tx-edit-input" data-tx="' + t.id + '" id="edit-date-' + t.id + '" value="' + t.date + '" />' +
-                      '<input type="number" inputmode="numeric" class="lg-tx-edit-input" data-tx="' + t.id + '" id="edit-amt-' + t.id + '" value="' + (t.type === "out" ? "-" : "") + Math.abs(t.amount) + '" />' +
-                      '<input type="text" maxlength="20" placeholder="내용" class="lg-tx-edit-input" data-tx="' + t.id + '" id="edit-memo-' + t.id + '" value="' + esc(t.memo) + '" />' +
+                      '<div class="ue-top">' +
+                        '<label class="ue-u ue-date"><span class="ue-txt" id="edit-datetxt-' + t.id + '">' + formatDateLabel(t.date) + '</span>' + UE_CAL +
+                          '<input type="date" class="lg-tx-edit-input ue-ov" data-tx="' + t.id + '" id="edit-date-' + t.id + '" value="' + t.date + '" /></label>' +
+                        '<input type="number" inputmode="numeric" class="lg-tx-edit-input ue-u ue-amt" data-tx="' + t.id + '" id="edit-amt-' + t.id + '" value="' + (t.type === "out" ? "-" : "") + Math.abs(t.amount) + '" />' +
+                      '</div>' +
+                      '<input type="text" maxlength="20" placeholder="내용" class="lg-tx-edit-input ue-u ue-memo" data-tx="' + t.id + '" id="edit-memo-' + t.id + '" value="' + esc(t.memo) + '" />' +
                     '</div>' +
-                    '<div class="lg-tx-edit-btns">' +
-                      '<button data-savetx="' + t.id + '">저장</button>' +
-                      '<button class="cancel" data-canceltx="' + t.id + '">취소</button>' +
+                    '<div class="ue-foot">' +
+                      '<label class="ue-chip"><span id="edit-itemtxt-' + t.id + '">' + esc(t.item) + '</span>' + UE_CARET +
+                        '<select class="lg-tx-edit-input ue-ov" data-tx="' + t.id + '" id="edit-item-' + t.id + '">' + state.items.map((x) => '<option value="' + esc(x.name) + '"' + (x.name === t.item ? ' selected' : '') + '>' + esc(x.name) + '</option>').join("") + '</select></label>' +
+                      '<div class="lg-tx-edit-btns">' +
+                        '<button class="cancel" data-canceltx="' + t.id + '">취소</button>' +
+                        '<button data-savetx="' + t.id + '">저장</button>' +
+                      '</div>' +
                     '</div>' +
                   '</div>';
                 }
@@ -2569,6 +2595,13 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         const newType = rawAmt.startsWith("-") ? "out" : "in";
         const itemSel = document.getElementById("edit-item-" + id);
         editTransaction(id, date, Math.abs(amt), memo, newType, itemSel ? itemSel.value : null);
+      };
+    });
+    document.querySelectorAll(".ue-ov").forEach((el) => {
+      el.onchange = () => {
+        const id = el.getAttribute("data-tx");
+        if (el.type === "date") { const tx = document.getElementById("edit-datetxt-" + id); if (tx && el.value) tx.textContent = formatDateLabel(el.value); }
+        else { const tx = document.getElementById("edit-itemtxt-" + id); if (tx) tx.textContent = el.value; }
       };
     });
     document.querySelectorAll(".lg-tx-edit-input").forEach((el) => {
