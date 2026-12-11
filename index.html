@@ -736,6 +736,8 @@
   .lgs-num { font-size: 10px; line-height: 1; font-weight: 600; }
   .lgs-mk { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; padding-bottom: 3px; }
   .lgs-mk svg { width: 20px; height: 20px; display: block; image-rendering: pixelated; }
+  .lgs-pxi { display: block; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; user-select: none; -webkit-user-drag: none; }
+  .lgs-mk .lgs-pxi { width: 20px; height: 20px; } .lgs-coin .lgs-pxi { width: 100%; height: 100%; }
   .lgs-mk.dim { opacity: .42; }
   .lgs-dotm { display: block; width: 4px; height: 4px; background: var(--ink-soft); opacity: .55; }
   .lgs-cell.future { background: transparent; box-shadow: inset 0 0 0 1px var(--tile); }
@@ -2872,6 +2874,18 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     var STAR_C = gridSvg(GRID_STAR), HOLLOW = gridSvg(GRID_HOLLOW);
     /* 달력용 하트 동전: 열린 동전(빨간 하트)에서 반짝이만 뺀 모양이에요. 작게 봐도 하트가 또렷해요 */
     var HEART_IC = COIN_O.replace(/<rect x="\d+" y="\d+" width="1" height="1" fill="#FBE49A"\/>/g, "").replace(/<rect x="(1|14)" y="\d+" width="1" height="1" fill="#FFFFFF"\/>/g, "");
+    /* 동전을 16×16 그림(PNG)으로 바꿔요: 작은 칸을 수백 개 겹친 SVG는 일부 기기에서 칸 사이가 번져 색이 탁하게 보여서, 캐릭터처럼 그림으로 그려요 */
+    (function () {
+      function toImg(svg) {
+        try {
+          var cv = document.createElement("canvas"); cv.width = 16; cv.height = 16; var cx = cv.getContext("2d"), re = /<rect x="(\d+)" y="(\d+)" width="1" height="1" fill="(#[0-9A-Fa-f]{6})"\/>/g, m, n = 0;
+          while ((m = re.exec(svg))) { cx.fillStyle = m[3]; cx.fillRect(+m[1], +m[2], 1, 1); n++; }
+          if (!n) return svg;
+          return '<img class="lgs-pxi" alt="" aria-hidden="true" draggable="false" src="' + cv.toDataURL("image/png") + '">';
+        } catch (e) { return svg; }
+      }
+      COIN_C = toImg(COIN_C); COIN_O = toImg(COIN_O); HEART_IC = toImg(HEART_IC); STAR_C = toImg(STAR_C); HOLLOW = toImg(HOLLOW);
+    })();
 
     /* 접속한 날을 출석부(seen)에 한 줄 적어둬요. 앱을 열 때, 다른 화면에서 돌아올 때마다 오늘 날짜가 들어가요 */
     function markSeen() {
