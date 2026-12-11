@@ -2941,7 +2941,9 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
       ui.badge = true; setUI(ui);
     }
     function markBadge() { var u = getUI(); u.badge = true; setUI(u); }
-    function refreshBang() { var el = document.getElementById("heroBang"); if (el) el.classList.toggle("hidden", !getUI().badge); }
+    function askPending() { try { if (new Date().getHours() < 20 || !state.transactions.length) return false; var t = todayISO(); if (getUI().ask === t) return false; var c = calc(); return !c.rec[t] && !c.ans[t]; } catch (e) { return false; } }
+    function refreshBang() { var el = document.getElementById("heroBang"); if (el) el.classList.toggle("hidden", !(getUI().badge || askPending())); }
+    setInterval(function () { if (document.visibilityState === "visible") refreshBang(); }, 60000);
 
     var _add = addTransaction;
     addTransaction = function (item, type, amount, memo, date) {
@@ -2967,7 +2969,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     };
     var _render = render;
     render = function () { markSeen(); var r = _render.apply(this, arguments); try { if (!state.transactions.length && !(state.nsAns && state.nsAns.length)) { var u = getUI(); if (u.badge || u.evt) { u.badge = false; u.evt = null; setUI(u); } } refreshBang(); } catch (e) {} return r; };
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { markSeen(); } });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { markSeen(); refreshBang(); } });
 
     /* ---------- 화면 ---------- */
     var ov = null, isOpen = false, sel = null, tw = null, timers = [], pages = [], pi = 0, full = "", coinAtEnd = false, coinPlayed = false, coinStar = false, askAtEnd = false;
@@ -3107,7 +3109,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         ui = getUI(); ui.evt = { kind: "star", date: today, viewed: true }; ui.badge = false; setUI(ui); refreshBang();
         sel = today; renderCard(); showDay(today, ui.evt);
       } else {
-        ui.ask = today; setUI(ui);
+        ui.ask = today; setUI(ui); refreshBang();
         clearT(); pages = ["알겠어요!\n기록하면 알려주세요."]; pi = 0; coinAtEnd = false; askAtEnd = false;
         startPage();
       }
