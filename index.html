@@ -2864,7 +2864,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     function phraseOf(idx) { return PHRASES[idx % PHRASES.length]; }
     function phraseIdx(d) { var s = 0; for (var i = 0; i < d.length; i++) s = (s * 31 + d.charCodeAt(i)) % 9973; return s % PHRASES.length; }
     function localDay(ts) { return iso(new Date(ts)); }
-    var GRID_STAR = { sym: { a: "#B8862A", b: "#F2C14E", c: "#F8D878", d: "#FFE9A0", e: "#FFF6C9" }, rows: ["................", ".....aaaaaa.....", "...aacbbbbbaa...", "..accbbbbbbbba..", "..acbbbebbbbba..", ".acbbbbebbbbbba.", ".abbeeeeeeebbba.", ".abbbeeeeebbbba.", ".abbbbdddbbbbba.", ".abbbddbddbbbba.", ".abbbdbbbdbbbba.", "..abbbbbbbbbba..", "..abbbbbbbbbba..", "...aabbbbbbaa...", ".....aaaaaa.....", "................"] };
+    var GRID_STAR = { sym: { a: "#B8741F", b: "#FFD65C", c: "#FFF3B8", d: "#FFF0B8", e: "#FFFAE0" }, rows: ["................", ".....aaaaaa.....", "...aacbbbbbaa...", "..accbbbbbbbba..", "..acbbbebbbbba..", ".acbbbbebbbbbba.", ".abbeeeeeeebbba.", ".abbbeeeeebbbba.", ".abbbbdddbbbbba.", ".abbbddbddbbbba.", ".abbbdbbbdbbbba.", "..abbbbbbbbbba..", "..abbbbbbbbbba..", "...aabbbbbbaa...", ".....aaaaaa.....", "................"] };
     var GRID_HOLLOW = { sym: { a: "#D9A9B8" }, rows: ["................", ".....aaaaaa.....", "...aa......aa...", "..a..........a..", "..a..........a..", ".a............a.", ".a............a.", ".a............a.", ".a............a.", ".a............a.", ".a............a.", "..a..........a..", "..a..........a..", "...aa......aa...", ".....aaaaaa.....", "................"] };
     function gridSvg(g) {
       var s = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">';
