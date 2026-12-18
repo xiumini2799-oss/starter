@@ -3075,7 +3075,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
           var amt = flow(c, d, w);
           return { pages: c.coinDay[d] ? [dayLabel(d) + " 기록이에요.", amt] : [dayLabel(d) + " 기록이에요.", amt, "그날 바로 적으면 캐시를 받아요.\n이날은 나중에 적은 기록이에요."] };
         }
-        if (c.ns[d]) return { pages: [c.ans[d] ? (w + "지갑이 쉬었어요.\n별 캐시를 받았어요.") : "이날은 무지출한 날이에요.\n연속 기록은 이어졌어요."] };
+        if (c.ns[d]) return { pages: [c.ans[d] ? (w + "무지출한 날이에요.\n별 캐시를 받았어요.") : "이날은 무지출한 날이에요.\n연속 기록은 이어졌어요."] };
         if (c.status[d] === "forgive") return { pages: ["이날은 제가 넘어갔어요.", "매일 기록하면 캐시가 쌓여요~"] };
         if (c.rec[d]) return { pages: ["이날은 접속하지 않았어요.", "나중에 적은 기록이 있어요.\n" + flow(c, d, "")] };
         return { pages: ["이날은 접속하지 않았어요."] };
@@ -3097,7 +3097,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         res.push("어제는 기록이 없었지만", "이번엔 넘어갈게요~", "연속 " + c.streak + "일 그대로 이어졌어요!", amtPage(c), noOut ? "별 캐시를 열어봤어요!" : "동전을 열어봤어요!"); coin = true; star = noOut;
       } else if (earned && k === "broken") {
         res.push("잠깐 쉬었어요. 다시 해봐요~", "지금까지 총 " + c.total + "일 기록했어요!", amtPage(c), noOut ? "별 캐시를 열어봤어요!" : "동전을 열어봤어요!"); coin = true; star = noOut;
-      } else res.push(isNs ? "오늘은 지갑이 쉬었네요." : amtPage(c));
+      } else res.push(isNs ? "오늘은 무지출한 날이에요." : amtPage(c));
       return { pages: res, coin: coin, star: star };
     }
     function coinSvg(isStar, open) { return isStar ? (open ? window.__lgStarO : window.__lgStarCL) : (open ? COIN_O : COIN_C); }
