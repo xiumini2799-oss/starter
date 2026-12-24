@@ -2041,7 +2041,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
   document.getElementById("guestWarnClose").onclick = () => { guestWarnDismissed = true; document.getElementById("guestWarn").classList.add("hidden"); };
   document.getElementById("backupCloseBtn").onclick = () => backupModal.classList.add("hidden");
   document.getElementById("backupJsonBtn").onclick = async () => {
-    const payload = { app: "household-ledger", version: 1, exportedAt: new Date().toISOString(), items: state.items, transactions: state.transactions, coins: state.coins || {}, noSpend: state.noSpend || [], seen: state.seen || [], nsAns: state.nsAns || [], coinSpent: state.coinSpent || 0 };
+    const payload = { app: "household-ledger", version: 1, exportedAt: new Date().toISOString(), items: state.items, transactions: state.transactions, coins: state.coins || {}, noSpend: state.noSpend || [], seen: state.seen || [], nsAns: state.nsAns || [], nsLate: state.nsLate || [], coinSpent: state.coinSpent || 0 };
     const ok = await saveFileToDevice("잔액관리가계부_백업_" + stamp() + ".json", "application/json", JSON.stringify(payload, null, 2));
     if (ok) backupNote("백업 파일을 만들었어요. 안전한 곳(드라이브 등)에 보관해두세요.", true);
   };
@@ -2079,7 +2079,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     if (!data) { backupNote("이 앱에서 만든 백업 파일이 아니에요. 파일을 다시 확인해주세요."); return; }
     const msg = "항목 " + data.items.length + "개, 내역 " + data.transactions.length + "건을 불러와요.\n현재 기록은 모두 이 내용으로 바뀝니다. 계속할까요?";
     if (!(await lgConfirm(msg, { ok: "불러오기" }))) return;
-    state = { items: data.items, transactions: data.transactions, coins: data.coins, noSpend: data.noSpend, seen: data.seen, nsAns: data.nsAns, coinSpent: data.coinSpent };
+    state = { items: data.items, transactions: data.transactions, coins: data.coins, noSpend: data.noSpend, seen: data.seen, nsAns: data.nsAns, nsLate: data.nsLate, coinSpent: data.coinSpent };
     openItem = null; editingTxId = null; editingItemName = null;
     await saveState();
     await lgSaveCloudNow();
@@ -2826,15 +2826,15 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     Object.keys(o).forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isInteger(o[k]) && o[k] >= -1 && o[k] < 1000) c[k] = o[k]; });
     var ns = Array.isArray(p && p.noSpend) ? p.noSpend.filter(function (d, i, a) { return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && a.indexOf(d) === i; }) : [];
     var dl = function (a) { return Array.isArray(a) ? a.filter(function (d, i, x) { return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && x.indexOf(d) === i; }) : []; };
-    return { coins: c, noSpend: ns, seen: dl(p && p.seen), nsAns: dl(p && p.nsAns), coinSpent: (p && Number.isFinite(p.coinSpent) && p.coinSpent > 0) ? Math.floor(p.coinSpent) : 0 };
+    return { coins: c, noSpend: ns, seen: dl(p && p.seen), nsAns: dl(p && p.nsAns), nsLate: dl(p && p.nsLate), coinSpent: (p && Number.isFinite(p.coinSpent) && p.coinSpent > 0) ? Math.floor(p.coinSpent) : 0 };
   }
   /* 클라우드와 이 기기의 접속일·'안 썼어요' 답을 합쳐요: 한쪽에만 있는 것은 지우지 않고 채워 넣어요 (바뀐 게 있으면 true) */
   function lgUnionExtras(base, other) {
     var b = lgCleanExtra(base), o = lgCleanExtra(other), ch = false, bAns = b.nsAns.concat(b.noSpend);
     function add(into, from, chk) { from.forEach(function (d) { if (chk.indexOf(d) < 0 && into.indexOf(d) < 0) { into.push(d); ch = true; } }); }
-    add(b.seen, o.seen, b.seen); add(b.nsAns, o.nsAns.concat(o.noSpend), bAns);
+    add(b.seen, o.seen, b.seen); add(b.nsAns, o.nsAns.concat(o.noSpend), bAns); add(b.nsLate, o.nsLate, b.nsLate);
     if (o.coinSpent > b.coinSpent) { b.coinSpent = o.coinSpent; ch = true; }
-    base.seen = b.seen; base.nsAns = b.nsAns; base.noSpend = b.noSpend; base.coinSpent = b.coinSpent; base.coins = b.coins;
+    base.seen = b.seen; base.nsLate = b.nsLate; base.nsAns = b.nsAns; base.noSpend = b.noSpend; base.coinSpent = b.coinSpent; base.coins = b.coins;
     return ch;
   }
   (function lgStreakFeature() {
@@ -2855,6 +2855,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     function ensure() {
       if (!Array.isArray(state.seen)) state.seen = [];
       if (!Array.isArray(state.nsAns)) state.nsAns = [];
+      if (!Array.isArray(state.nsLate)) state.nsLate = [];
       if (!Number.isFinite(state.coinSpent)) state.coinSpent = 0;
       if (Array.isArray(state.noSpend)) state.noSpend.forEach(function (d) { if (state.nsAns.indexOf(d) < 0) state.nsAns.push(d); }); /* 예전 무지출 버튼 기록은 '안 썼어요' 답으로 이어받아요 */
     }
@@ -2905,7 +2906,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
        나중에 몰아서 적은 기록은 가계부에만 들어가고 연속 기록·캐시는 바뀌지 않아요 */
     function calc() {
       ensure();
-      var tx = state.transactions, today = todayISO(), rec = {}, hasOut = {}, hasIn = {}, income = {}, spent = {}, heart = {}, ans = {}, seenM = {}, i;
+      var tx = state.transactions, today = todayISO(), rec = {}, hasOut = {}, hasIn = {}, income = {}, spent = {}, heart = {}, ans = {}, late = {}, i;
       for (i = 0; i < tx.length; i++) {
         var t = tx[i];
         if (t.type !== "in" && t.type !== "out") continue;
@@ -2914,12 +2915,14 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         if (Number.isFinite(t.createdAt) && localDay(t.createdAt) === t.date) heart[t.date] = 1;
       }
       state.nsAns.forEach(function (d) { if (d <= today) ans[d] = 1; });
-      state.seen.forEach(function (d) { if (d <= today) seenM[d] = 1; });
-      function counted(d) { if (d === today) return !!(rec[d] || ans[d]); return !!(seenM[d] || heart[d] || ans[d]); }
+      /* "아직이요"만 누르고 그날 아무 기록도 없이 지나간 날은 저절로 무지출한 날이 돼요 */
+      state.nsLate.forEach(function (d) { if (d < today && !rec[d]) late[d] = 1; });
+      function counted(d) { if (d === today) return !!(rec[d] || ans[d]); return !!(heart[d] || ans[d] || late[d]); }
       var coinDay = {}, firstD = null;
       Object.keys(heart).forEach(function (d) { if (d <= today) coinDay[d] = 1; });
       Object.keys(ans).forEach(function (d) { coinDay[d] = 1; });
-      [seenM, heart, ans].forEach(function (m) { Object.keys(m).forEach(function (d) { if (d <= today && (firstD === null || d < firstD)) firstD = d; }); });
+      Object.keys(late).forEach(function (d) { coinDay[d] = 1; });
+      [heart, ans, late].forEach(function (m) { Object.keys(m).forEach(function (d) { if (d <= today && (firstD === null || d < firstD)) firstD = d; }); });
       var out = { status: {}, cnt: {}, streak: 0, total: 0, rec: rec, spent: spent, income: income, hasIn: hasIn, hasOut: hasOut, heart: heart, ans: ans, ns: {}, nsCount: 0, coinDay: coinDay, cashDays: Object.keys(coinDay).length };
       var totalSet = {};
       Object.keys(rec).forEach(function (d) { if (d <= today) totalSet[d] = 1; });
@@ -2960,7 +2963,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
       ui.badge = true; setUI(ui);
     }
     function markBadge() { var u = getUI(); u.badge = true; setUI(u); }
-    function askPending() { try { if (new Date().getHours() < 20 || !state.transactions.length) return false; var t = todayISO(); if (getUI().ask === t) return false; var c = calc(); return !c.rec[t] && !c.ans[t]; } catch (e) { return false; } }
+    function askPending() { try { if (new Date().getHours() < 20 || !state.transactions.length) return false; var t = todayISO(); if (getUI().ask === t || state.nsLate.indexOf(t) >= 0) return false; var c = calc(); return !c.rec[t] && !c.ans[t]; } catch (e) { return false; } }
     function refreshBang() { var el = document.getElementById("heroBang"); if (el) el.classList.toggle("hidden", !(getUI().badge || askPending())); }
     setInterval(function () { if (document.visibilityState === "visible") refreshBang(); }, 60000);
 
@@ -3040,7 +3043,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         var d = addDays(start, i), p = d.split("-"), cls = "lgs-cell", st = c.status[d], mk = "", dim = false, what = "";
         if (d > today) { cls += " future"; what = "아직 오지 않은 날"; }
         else if (c.hasOut[d] && c.cnt[d]) { mk = HEART_IC; dim = false; what = "기록한 날"; }
-        else if (c.ns[d]) { mk = STAR_C; dim = false; what = "무지출"; }
+        else if (c.ns[d]) { mk = HEART_IC; dim = false; what = "무지출한 날"; }
         else if (st === "forgive") { mk = HOLLOW; what = "봐준 날"; }
         else if (c.rec[d] || ((st === "miss" || st === "pending") && d !== today)) { mk = '<i class="lgs-dotm"></i>'; what = "접속 없음"; }
         if (d === today) cls += " today"; if (d === sel) cls += " sel";
@@ -3073,34 +3076,35 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         var y = d === addDays(today, -1), s = c.spent[d] || 0, w = y ? "어제는 " : "그날은 ";
         if (c.rec[d] && c.cnt[d]) {
           var amt = flow(c, d, w);
-          return { pages: c.coinDay[d] ? [dayLabel(d) + " 기록이에요.", amt] : [dayLabel(d) + " 기록이에요.", amt, "그날 바로 적으면 캐시를 받아요.\n이날은 나중에 적은 기록이에요."] };
+          var nsx = c.hasOut[d] ? [] : ["무지출한 날이에요."];
+          return { pages: c.coinDay[d] ? [dayLabel(d) + " 기록이에요.", amt].concat(nsx) : [dayLabel(d) + " 기록이에요.", amt].concat(nsx, ["그날 바로 적으면 캐시를 받아요.\n이날은 나중에 적은 기록이에요."]) };
         }
-        if (c.ns[d]) return { pages: [c.ans[d] ? (w + "무지출한 날이에요.\n별 캐시를 받았어요.") : "이날은 무지출한 날이에요.\n연속 기록은 이어졌어요."] };
+        if (c.ns[d]) return { pages: [w + "무지출한 날이에요.\n하트 캐시를 받았어요."] };
         if (c.status[d] === "forgive") return { pages: ["이날은 제가 넘어갔어요.", "매일 기록하면 캐시가 쌓여요~"] };
-        if (c.rec[d]) return { pages: ["이날은 접속하지 않았어요.", "나중에 적은 기록이 있어요.\n" + flow(c, d, "")] };
-        return { pages: ["이날은 접속하지 않았어요."] };
+        if (c.rec[d]) return { pages: ["이날은 기록이 없었어요.", "나중에 적은 기록이 있어요.\n" + flow(c, d, "")] };
+        return { pages: ["이날은 기록이 없어요."] };
       }
       if (!c.rec[today] && !c.ans[today]) {
-        if (new Date().getHours() >= 20 && ui.ask !== today) return { pages: ["오늘은 돈 쓸 일이 없었나요?"], ask: true };
+        if (new Date().getHours() >= 20 && ui.ask !== today && state.nsLate.indexOf(today) < 0) return { pages: ["오늘은 돈 쓸 일이 없었나요?"], ask: true };
         return { pages: ["오늘은 아직 기록이 없어요."] };
       }
       var k = evt && evt.kind, earned = !!(k && k !== "again" && c.coinDay[today]), isNs = !c.rec[today], noOut = !c.hasOut[today], res = [], coin = false, star = false;
       if (earned && k === "star") {
         res.push("오늘은 지갑이 쉬었네요.\n무지출 하루였어요!");
         if (MILE[c.streak]) res.push(MILE[c.streak]);
-        res.push("별 캐시를 열어봤어요!"); coin = true; star = true;
+        res.push("동전을 열어봤어요!"); coin = true;
       } else if (earned && k === "record") {
         res.push("오늘도 기록 완료!");
         if (MILE[c.streak]) res.push(MILE[c.streak]);
-        res.push(amtPage(c), noOut ? "별 캐시를 열어봤어요!" : "동전을 열어봤어요!"); coin = true; star = noOut;
+        res.push(amtPage(c)); if (noOut) res.push("무지출한 날이에요 (^^)d"); res.push("동전을 열어봤어요!"); coin = true;
       } else if (earned && k === "forgive") {
-        res.push("어제는 기록이 없었지만", "이번엔 넘어갈게요~", "연속 " + c.streak + "일 그대로 이어졌어요!", amtPage(c), noOut ? "별 캐시를 열어봤어요!" : "동전을 열어봤어요!"); coin = true; star = noOut;
+        res.push("어제는 기록이 없었지만", "이번엔 넘어갈게요~", "연속 " + c.streak + "일 그대로 이어졌어요!", amtPage(c)); if (noOut) res.push("무지출한 날이에요 (^^)d"); res.push("동전을 열어봤어요!"); coin = true;
       } else if (earned && k === "broken") {
-        res.push("잠깐 쉬었어요. 다시 해봐요~", "지금까지 총 " + c.total + "일 기록했어요!", amtPage(c), noOut ? "별 캐시를 열어봤어요!" : "동전을 열어봤어요!"); coin = true; star = noOut;
+        res.push("잠깐 쉬었어요. 다시 해봐요~", "지금까지 총 " + c.total + "일 기록했어요!", amtPage(c)); if (noOut) res.push("무지출한 날이에요 (^^)d"); res.push("동전을 열어봤어요!"); coin = true;
       } else res.push(isNs ? "오늘은 무지출한 날이에요." : amtPage(c));
       return { pages: res, coin: coin, star: star };
     }
-    function coinSvg(isStar, open) { return isStar ? (open ? window.__lgStarO : window.__lgStarCL) : (open ? COIN_O : COIN_C); }
+    function coinSvg(isStar, open) { return open ? COIN_O : COIN_C; }
     function showDay(d, evt) {
       clearT(); ensure();
       var c = calc(), today = todayISO(), r = pagesFor(d, evt, c);
@@ -3124,8 +3128,8 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         ui = getUI(); ui.evt = { kind: "star", date: today, viewed: true }; ui.badge = false; setUI(ui); refreshBang();
         sel = today; renderCard(); showDay(today, ui.evt);
       } else {
-        ui.ask = today; setUI(ui); refreshBang();
-        clearT(); pages = ["알겠어요!\n기록하면 알려주세요."]; pi = 0; coinAtEnd = false; askAtEnd = false;
+        ui.ask = today; setUI(ui); ensure(); if (state.nsLate.indexOf(today) < 0) { state.nsLate.push(today); saveState(); } refreshBang();
+        clearT(); pages = ["알겠어요!\n기록이 없으면 무지출로 해둘게요."]; pi = 0; coinAtEnd = false; askAtEnd = false;
         startPage();
       }
     }
