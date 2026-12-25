@@ -1425,6 +1425,9 @@
   function submitBubble() {
     var inp = document.querySelector(".lg-bubble-input"); if (!inp || !selectedItem) return;
     var e = parseEntry(inp.value); if (!e) return;
+    var mvr = tryMove(inp.value, selectedItem, entryDateISO(), bubbleError);
+    if (mvr === "done") { bubbleDraft = ""; refocusBubble = true; return; }
+    if (mvr) return;
     if (e.err) { bubbleError(e.err); return; }
     bubbleDraft = ""; refocusBubble = true;
     addTransaction(selectedItem, e.type, e.amount, e.memo, entryDateISO());
@@ -1482,6 +1485,10 @@
       var k = e.target.closest("[data-key]"); if (!k) return;
       e.stopPropagation(); e.preventDefault();
       var name = k.getAttribute("data-key");
+      /* 키캡 > 키캡: 보내는 항목을 누르고 '>'만 적은 상태에서 받는 항목 키캡을 누르면 이름이 들어가요 */
+      var mvIn = document.activeElement && document.activeElement.tagName === "INPUT" && /^\s*>\s*$/.test(document.activeElement.value) ? document.activeElement : null;
+      if (!mvIn && selectedItem) { var q0 = document.getElementById("quickInput"), b0 = document.querySelector(".lg-bubble-input"); mvIn = (q0 && /^\s*>\s*$/.test(q0.value) && q0) || (b0 && /^\s*>\s*$/.test(b0.value) && b0) || null; }
+      if (mvIn && selectedItem && name !== selectedItem) { mvIn.value = ">" + name + " "; if (mvIn.classList.contains("lg-bubble-input")) bubbleDraft = mvIn.value; mvIn.focus(); return; }
       var keep = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("lg-bubble-input");
       if (keep) { var px = document.getElementById("lgFocusProxy"); if (!px) { px = document.createElement("input"); px.id = "lgFocusProxy"; px.setAttribute("aria-hidden", "true"); px.tabIndex = -1; px.style.cssText = "position:fixed;left:0;top:50%;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none"; document.body.appendChild(px); } try { px.focus({ preventScroll: true }); } catch (e) {} }
       var top0 = k.getBoundingClientRect().top;
@@ -1527,6 +1534,8 @@
     var raw = input.value.trim().replace(/(\d),(?=\d{3}(\D|$))/g, "$1");
     if (!raw) return;
     KeySound.down(); setTimeout(function () { KeySound.up(); }, 70); /* 키캡과 같은 소리 */
+    var mvr = tryMove(raw, selectedItem, entryDateISO(), showQuickError);
+    if (mvr) { if (mvr === "done") input.value = ""; return; }
     var tokens = raw.split(/\s+/), re = /^(-?)(\d+)$/, m;
     function add(item, mm, memo) {
       var go = function () { addTransaction(item, mm[1] === "-" ? "out" : "in", Number(mm[2]), memo, entryDateISO()); input.value = ""; };
@@ -2022,9 +2031,9 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     }
     const sorted = state.transactions.filter(inRange).sort((a, b) => (a.date + (a.createdAt || 0)).localeCompare(b.date + (b.createdAt || 0)));
     for (const t of sorted) {
-      const label = t.type === "in" ? "입금" : t.type === "out" ? "출금" : "설정";
+      const label = t.mid ? "이동" : t.type === "in" ? "입금" : t.type === "out" ? "출금" : "설정";
       const signed = t.type === "out" ? -t.amount : t.amount;
-      rows.push([t.date, t.item, label, t.memo || "", signed]);
+      rows.push([t.date, t.item, label, (t.memo || "") + (t.mid ? (t.memo ? " " : "") + moveLabel(t) : ""), signed]);
     }
     return { text: "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n"), count: sorted.length };
   }
@@ -2067,7 +2076,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     for (const t of raw.transactions) {
       if (!t || typeof t.item !== "string" || !["in", "out", "adjust"].includes(t.type) || !Number.isFinite(t.amount) || !/^\d{4}-\d{2}-\d{2}$/.test(t.date || "")) continue;
       if (!names.has(t.item)) { names.add(t.item); items.push({ name: t.item, initialBalance: 0, color: palColor(items.length) }); }
-      txs.push({ id: typeof t.id === "string" ? t.id : makeId(), item: t.item, type: t.type, amount: t.amount, memo: typeof t.memo === "string" ? t.memo.slice(0, 20) : "", date: t.date, createdAt: Number.isFinite(t.createdAt) ? t.createdAt : Date.now() });
+      txs.push({ id: typeof t.id === "string" ? t.id : makeId(), item: t.item, type: t.type, amount: t.amount, memo: typeof t.memo === "string" ? t.memo.slice(0, 20) : "", date: t.date, createdAt: Number.isFinite(t.createdAt) ? t.createdAt : Date.now(), ...(typeof t.mid === "string" && t.mid ? { mid: t.mid, mto: typeof t.mto === "string" ? t.mto : "" } : {}) });
     }
     return { items, transactions: txs, ...lgCleanExtra(raw) };
   }
@@ -2214,6 +2223,29 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     state.items.push({ name, initialBalance: 0, color, ci });
   }
 
+  /* 항목 이동: '보내는곳>받는곳 금액 메모' — 잔액만 옮기고 지출·수입·기록에는 잡히지 않아요 */
+  function parseMove(raw, from) {
+    raw = String(raw || "").trim().replace(/(\d),(?=\d{3}(\D|$))/g, "$1");
+    var m = raw.match(/^([^\s>]*)\s*>\s*([^\s>]+)\s+(\d+)(?:\s+(.*))?$/);
+    if (!m) return null;
+    var f = m[1] || from; if (!f) return null;
+    return { from: f, to: m[2], amount: Number(m[3]), memo: (m[4] || "").trim() };
+  }
+  function moveLabel(t) { return t.mid && t.mto ? (t.amount < 0 ? "→ " : "← ") + t.mto : ""; }
+  function addMove(mv, date) {
+    var mid = makeId(), now = Date.now(), d = date || todayISO(), memo = mv.memo.slice(0, 20);
+    state.transactions.push({ id: makeId(), item: mv.from, type: "adjust", amount: -mv.amount, memo: memo, date: d, createdAt: now, mid: mid, mto: mv.to });
+    state.transactions.push({ id: makeId(), item: mv.to, type: "adjust", amount: mv.amount, memo: memo, date: d, createdAt: now + 1, mid: mid, mto: mv.from });
+    saveState(); render();
+  }
+  function tryMove(raw, from, date, onFail) { /* 이동 입력이면 처리하고 true */
+    var mv = parseMove(raw, from);
+    if (!mv) return false;
+    if (mv.from === mv.to) { onFail("같은 항목끼리는 옮길 수 없어요"); return true; }
+    if (!getItem(mv.from) || !getItem(mv.to)) { onFail("없는 항목이에요: " + (!getItem(mv.from) ? mv.from : mv.to)); return true; }
+    if (!(mv.amount > 0)) { onFail("옮길 금액을 적어주세요"); return true; }
+    addMove(mv, date); return "done";
+  }
   function addTransaction(item, type, amount, memo, date) {
     ensureItem(item);
     const tx = { id: makeId(), item, type, amount, memo: (memo || "").trim().slice(0, 20), date: date || todayISO(), createdAt: Date.now() };
@@ -2223,7 +2255,8 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
   }
 
   function deleteTransaction(id) {
-    state.transactions = state.transactions.filter((x) => x.id !== id);
+    const d0 = state.transactions.find((x) => x.id === id);
+    state.transactions = state.transactions.filter((x) => x.id !== id && !(d0 && d0.mid && x.mid === d0.mid));
     saveState();
     render();
   }
@@ -2231,6 +2264,11 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
   function editTransaction(id, newDate, newAmount, newMemo, newType, newItem) {
     const tx = state.transactions.find((t) => t.id === id);
     if (!tx) return;
+    if (tx.mid) { /* 이동 기록: 날짜·금액·내용이 짝에도 같이 바뀌어요 */
+      const nd = newDate || tx.date, nm = (newMemo || "").trim().slice(0, 20), na = Math.abs(newAmount);
+      state.transactions.forEach((x) => { if (x.mid === tx.mid) { x.date = nd; x.memo = nm; x.amount = x.amount < 0 ? -na : na; } });
+      saveState(); editingTxId = null; render(); return;
+    }
     if (newItem && newItem !== tx.item && getItem(newItem)) tx.item = newItem;
     tx.date = newDate || tx.date;
     tx.amount = newAmount;
@@ -2450,7 +2488,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
                       '<div class="ue-top">' +
                         '<label class="ue-u ue-date"><span class="ue-txt" id="edit-datetxt-' + t.id + '">' + formatDateLabel(t.date) + '</span>' + UE_CAL +
                           '<input type="date" class="lg-tx-edit-input ue-ov" data-tx="' + t.id + '" id="edit-date-' + t.id + '" value="' + t.date + '" /></label>' +
-                        '<input type="number" inputmode="numeric" class="lg-tx-edit-input ue-u ue-amt" data-tx="' + t.id + '" id="edit-amt-' + t.id + '" value="' + (t.type === "out" ? "-" : "") + Math.abs(t.amount) + '" />' +
+                        '<input type="number" inputmode="numeric" class="lg-tx-edit-input ue-u ue-amt" data-tx="' + t.id + '" id="edit-amt-' + t.id + '" value="' + ((t.type === "out" || (t.mid && t.amount < 0)) ? "-" : "") + Math.abs(t.amount) + '" />' +
                       '</div>' +
                       '<input type="text" maxlength="20" placeholder="내용" class="lg-tx-edit-input ue-u ue-memo" data-tx="' + t.id + '" id="edit-memo-' + t.id + '" value="' + esc(t.memo) + '" />' +
                     '</div>' +
@@ -2466,7 +2504,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
                 }
                 return '<div class="lg-tx-item">' +
                   '<div class="lg-tx-left"><span class="lg-tx-date">' + formatDateLabel(t.date) + '</span>' +
-                  (t.memo ? '<span class="lg-tx-memo">' + esc(t.memo) + '</span>' : '') + '</div>' +
+                  ((t.memo || t.mid) ? '<span class="lg-tx-memo">' + esc(t.mid ? (t.memo ? t.memo + " · " : "") + moveLabel(t) : t.memo) + '</span>' : '') + '</div>' +
                   '<div class="lg-tx-right"><span class="lg-tx-amount ' + t.type + '">' +
                   (isPos ? "+" : "-") + formatWon(Math.abs(t.amount)) + '</span>' +
                   '<button class="lg-edit-tx" data-edittx="' + t.id + '">수정</button>' +
@@ -2564,9 +2602,9 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
           const typeLabel = t.type === "in" ? "입금" : t.type === "out" ? "출금" : "설정";
           return '<tr><td>' + formatDateLabel(t.date) + '</td>' +
             '<td><span class="lg-table-tag lg-tag-svg"><svg class="lg-tag-bg" aria-hidden="true">' + (function () { var id = "lgtg" + (++lgGN); return "<defs>" + lgGrad(id, dc(colorMap[t.item] || "#8A7C52")) + "</defs><rect width=\"100%\" height=\"100%\" rx=\"6\" fill=\"url(#" + id + ")\"/>"; })() + '</svg><span class="lg-tag-tx">' + esc(t.item) + '</span></span></td>' +
-            '<td>' + typeLabel + '</td>' +
+            '<td>' + (t.mid ? "이동" : typeLabel) + '</td>' +
             '<td class="lg-table-amount ' + (isPos ? "in" : "out") + '">' + (isPos ? "+" : "-") + formatWon(Math.abs(t.amount)) + '</td>' +
-            '<td class="lg-table-memo">' + esc(t.memo) + '</td></tr>';
+            '<td class="lg-table-memo">' + esc(t.mid ? (t.memo ? t.memo + " · " : "") + moveLabel(t) : t.memo) + '</td></tr>';
         }).join("") + '</tbody></table>';
     }
 
@@ -2629,7 +2667,7 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         const t = state.transactions.find((x) => x.id === id);
         if (!t) return;
         const pos = t.type === "adjust" ? t.amount >= 0 : t.type === "in";
-        const label = formatDateLabel(t.date) + " · " + (t.memo ? t.memo + " · " : "") + (pos ? "+" : "-") + formatWon(Math.abs(t.amount));
+        const label = formatDateLabel(t.date) + " · " + (t.mid ? "이동 " + moveLabel(t) + " · " : "") + (t.memo ? t.memo + " · " : "") + (pos ? "+" : "-") + formatWon(Math.abs(t.amount));
         lgConfirm("이 기록을 삭제할까요?", { ok: "삭제", danger: true, sub: label }).then((yes) => { if (yes) deleteTransaction(id); });
       };
     });
