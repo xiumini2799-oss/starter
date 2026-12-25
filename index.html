@@ -773,6 +773,10 @@
   .lg-tx-edit-row .ue-amt { text-align: right; font-weight: 700; font-size: 16px; }
   .lg-tx-edit-row .ue-date { color: var(--ink); }
   .lg-tx-edit-row .ue-date svg { color: var(--ink-soft); flex: none; }
+  .lg-tx-edit-row .ue-top { grid-template-columns: 1fr; }
+  .lg-tx-edit-row .ue-line { margin-top: 2px; font-size: 16px; }
+  .lg-tx-edit-row .ue-err { margin-top: 6px; font-size: 13px; color: var(--red-ink); }
+  .lg-tx-edit-row .ue-foot { justify-content: flex-end; }
   .lg-tx-edit-row .ue-memo { margin-top: 2px; }
   .lg-tx-edit-row .ue-ov { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; font-size: 16px; cursor: pointer; }
   .lg-tx-edit-row .ue-foot { width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
@@ -2261,6 +2265,46 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     render();
   }
 
+  function editLineOf(t) { /* 수정 칸에 처음 입력할 때와 같은 모양으로 채워요 */
+    var memo = t.memo ? " " + t.memo : "";
+    if (t.mid) { var neg = t.amount < 0; return (neg ? t.item : t.mto) + ">" + (neg ? t.mto : t.item) + " " + Math.abs(t.amount) + memo; }
+    return t.item + " " + (t.type === "out" || (t.type === "adjust" && t.amount < 0) ? "-" : "") + Math.abs(t.amount) + memo;
+  }
+  function editTxFromLine(id, date, line) { /* 오류 문구를 돌려주고, 성공하면 null */
+    const tx = state.transactions.find((x) => x.id === id);
+    if (!tx) return null;
+    const raw = String(line || "").trim().replace(/(\d),(?=\d{3}(\D|$))/g, "$1");
+    const d = date || tx.date;
+    const mv = raw.match(/^([^\s>]*)\s*>\s*([^\s>]+)\s+(\d+)(?:\s+(.*))?$/);
+    if (mv) {
+      const from = mv[1] || (tx.mid ? (tx.amount < 0 ? tx.item : tx.mto) : tx.item), to = mv[2], a = Number(mv[3]), memo = (mv[4] || "").trim().slice(0, 20);
+      if (from === to) return "같은 항목끼리는 옮길 수 없어요";
+      if (!getItem(from) || !getItem(to)) return "없는 항목이에요: " + (!getItem(from) ? from : to);
+      if (!(a > 0)) return "옮길 금액을 적어주세요";
+      let neg, pos;
+      if (tx.mid) { const pair = state.transactions.filter((x) => x.mid === tx.mid); neg = pair.find((x) => x.amount < 0) || pair[0]; pos = pair.find((x) => x !== neg); }
+      if (!neg || !pos) { /* 일반 기록 → 이동: 이 기록은 보내는 쪽이 되고 받는 쪽이 새로 생겨요 */
+        const mid = makeId();
+        tx.type = "adjust"; tx.mid = mid; neg = tx;
+        pos = { id: makeId(), type: "adjust", createdAt: (tx.createdAt || Date.now()) + 1, mid: mid };
+        state.transactions.push(pos);
+      }
+      Object.assign(neg, { item: from, amount: -a, memo: memo, date: d, mto: to });
+      Object.assign(pos, { item: to, amount: a, memo: memo, date: d, mto: from });
+      saveState(); editingTxId = null; render(); return null;
+    }
+    const tk = raw.split(/\s+/), m = tk[1] && tk[1].match(/^(-?)(\d+)$/);
+    if (!m) return "이렇게 적어볼까요? 용돈 -9000 점심";
+    const item = tk[0], a = Number(m[2]), memo = tk.slice(2).join(" ").slice(0, 20);
+    if (!getItem(item)) return "없는 항목이에요: " + item;
+    if (tx.mid) { /* 이동 → 일반 기록: 짝 기록은 지워져요 */
+      state.transactions = state.transactions.filter((x) => x === tx || x.mid !== tx.mid);
+      delete tx.mid; delete tx.mto; tx.type = m[1] === "-" ? "out" : "in";
+    } else if (tx.type === "adjust") { tx.item = item; tx.date = d; tx.memo = memo; tx.amount = m[1] === "-" ? -a : a; saveState(); editingTxId = null; render(); return null; }
+    editTransaction(id, d, a, memo, m[1] === "-" ? "out" : "in", item);
+    return null;
+  }
+
   function editTransaction(id, newDate, newAmount, newMemo, newType, newItem) {
     const tx = state.transactions.find((t) => t.id === id);
     if (!tx) return;
@@ -2488,13 +2532,11 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
                       '<div class="ue-top">' +
                         '<label class="ue-u ue-date"><span class="ue-txt" id="edit-datetxt-' + t.id + '">' + formatDateLabel(t.date) + '</span>' + UE_CAL +
                           '<input type="date" class="lg-tx-edit-input ue-ov" data-tx="' + t.id + '" id="edit-date-' + t.id + '" value="' + t.date + '" /></label>' +
-                        '<input type="number" inputmode="numeric" class="lg-tx-edit-input ue-u ue-amt" data-tx="' + t.id + '" id="edit-amt-' + t.id + '" value="' + ((t.type === "out" || (t.mid && t.amount < 0)) ? "-" : "") + Math.abs(t.amount) + '" />' +
                       '</div>' +
-                      '<input type="text" maxlength="20" placeholder="내용" class="lg-tx-edit-input ue-u ue-memo" data-tx="' + t.id + '" id="edit-memo-' + t.id + '" value="' + esc(t.memo) + '" />' +
+                      '<input type="text" autocomplete="off" class="lg-tx-edit-input ue-u ue-line" data-tx="' + t.id + '" id="edit-line-' + t.id + '" value="' + esc(editLineOf(t)) + '" />' +
+                      '<div class="ue-err hidden" id="edit-err-' + t.id + '"></div>' +
                     '</div>' +
                     '<div class="ue-foot">' +
-                      '<label class="ue-chip"><span id="edit-itemtxt-' + t.id + '">' + esc(t.item) + '</span>' + UE_CARET +
-                        '<select class="lg-tx-edit-input ue-ov" data-tx="' + t.id + '" id="edit-item-' + t.id + '">' + state.items.map((x) => '<option value="' + esc(x.name) + '"' + (x.name === t.item ? ' selected' : '') + '>' + esc(x.name) + '</option>').join("") + '</select></label>' +
                       '<div class="lg-tx-edit-btns">' +
                         '<button class="cancel" data-canceltx="' + t.id + '">취소</button>' +
                         '<button data-savetx="' + t.id + '">저장</button>' +
@@ -2634,13 +2676,8 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
         e.stopPropagation();
         const id = el.getAttribute("data-savetx");
         const date = document.getElementById("edit-date-" + id).value;
-        const rawAmt = document.getElementById("edit-amt-" + id).value.trim();
-        const memo = document.getElementById("edit-memo-" + id).value;
-        const amt = Number(rawAmt);
-        if (Number.isNaN(amt)) return;
-        const newType = rawAmt.startsWith("-") ? "out" : "in";
-        const itemSel = document.getElementById("edit-item-" + id);
-        editTransaction(id, date, Math.abs(amt), memo, newType, itemSel ? itemSel.value : null);
+        const err = editTxFromLine(id, date, document.getElementById("edit-line-" + id).value);
+        if (err) { const eb = document.getElementById("edit-err-" + id); if (eb) { eb.textContent = err; eb.classList.remove("hidden"); } }
       };
     });
     document.querySelectorAll(".ue-ov").forEach((el) => {
