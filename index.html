@@ -197,9 +197,27 @@
   .lg-month-group { margin-bottom: 10px; }
   .lg-month-header { font-size: 11px; color: var(--ink-soft); font-weight: 700; background: var(--paper-line); padding: 4px 6px; margin-bottom: 4px; }
   .lg-tx-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--paper-line); font-size: 13px; gap: 8px; }
-  .lg-tx-left { display: flex; flex-direction: column; min-width: 0; }
+  .lg-tx-left { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
   .lg-tx-date { font-size: 11px; color: var(--ink-soft); }
-  .lg-tx-memo { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lg-tx-memo { display: block; max-width: 100%; font-size: 13px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .lg-tx-memo::-webkit-scrollbar { display: none; }
+  .lg-table-memo { overflow: hidden; }
+  .lg-table-memo > div { overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none; }
+  .lg-table-memo > div::-webkit-scrollbar { display: none; }
+  .lg-table th[data-hf] { cursor: pointer; user-select: none; }
+  .lg-table th[data-hf] i { font-style: normal; font-size: 6px; margin-left: 3px; opacity: .4; }
+  .lg-table th[data-hf].on { color: var(--ink); }
+  .lg-table th[data-hf].on i { font-size: 5px; opacity: 1; }
+  .lg-hf-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; padding: 0 2px; font-size: 11px; color: var(--ink-soft); }
+  .lg-hf-bar button { border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-size: 11px; text-decoration: underline; padding: 2px 0; cursor: pointer; }
+  .lg-hf-pop { position: fixed; z-index: 90; width: 224px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 10px; border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: 0 8px 28px rgba(0,0,0,.35); border: 1px solid var(--paper-line); font-size: 13px; }
+  .lg-hf-pop .hf-list { max-height: 210px; overflow-y: auto; margin: 6px 0; }
+  .lg-hf-pop label { display: flex; align-items: center; gap: 8px; padding: 6px 2px; cursor: pointer; }
+  .lg-hf-pop input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--ink); }
+  .lg-hf-pop input[type=text], .lg-hf-pop input[type=number] { width: 100%; box-sizing: border-box; height: 34px; padding: 0 8px; margin: 4px 0; border-radius: 8px; border: 1px solid var(--paper-line); background: var(--tile); color: var(--ink); font-size: 14px; }
+  .lg-hf-pop .hf-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+  .lg-hf-pop .hf-link { border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-size: 12px; padding: 4px 2px; cursor: pointer; }
+  .lg-hf-pop .hf-ok { border: 0; border-radius: 14px; padding: 7px 18px; background: var(--ink); color: var(--paper); font: inherit; font-weight: 700; cursor: pointer; }
   .lg-tx-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .lg-tx-amount { font-weight: 700; }
   .lg-tx-amount.in { color: var(--green-ink); }
@@ -774,7 +792,7 @@
   .lg-tx-edit-row .ue-date { color: var(--ink); }
   .lg-tx-edit-row .ue-date svg { color: var(--ink-soft); flex: none; }
   .lg-tx-edit-row .ue-top { grid-template-columns: 1fr; }
-  .lg-tx-edit-row .ue-line { margin-top: 2px; font-size: 13px; }
+  .lg-tx-edit-row .ue-line { margin-top: 2px; font-size: 14px; }
   .lg-tx-edit-row .ue-err { margin-top: 6px; font-size: 13px; color: var(--red-ink); }
   .lg-tx-edit-row .ue-foot { justify-content: flex-end; }
   .lg-tx-edit-row .ue-memo { margin-top: 2px; }
@@ -1414,6 +1432,20 @@
     document.addEventListener("pointerdown", function (e) { if (!pop.classList.contains("hidden") && !pop.contains(e.target) && !chip.contains(e.target)) hidePop(); });
     paint();
   })();
+  /* 내용은 20자까지만 써져요 (안내 문구 없이 입력이 멈춰요) */
+  var MEMO_MAX = 20;
+  function memoSplit(v, selected) {
+    var m = v.match(/^(\S*\s*>\s*\S+\s+[\d,]+\s+)([\s\S]*)$/) || (selected ? v.match(/^(-?[\d,]+\s+)([\s\S]*)$/) : v.match(/^(\S+\s+-?[\d,]+\s+)([\s\S]*)$/));
+    return m;
+  }
+  function clampMemo(el) {
+    var cls = el.classList; if (!(el.id === "quickInput" || cls.contains("lg-bubble-input") || cls.contains("ue-line"))) return;
+    var sel = (el.id === "quickInput" || cls.contains("lg-bubble-input")) ? !!selectedItem : false;
+    var m = memoSplit(el.value, sel); if (!m) return;
+    if (Array.from(m[2]).length > MEMO_MAX) { var pos = el.selectionStart; el.value = m[1] + Array.from(m[2]).slice(0, MEMO_MAX).join(""); try { el.setSelectionRange(Math.min(pos, el.value.length), Math.min(pos, el.value.length)); } catch (e) {} if (cls.contains("lg-bubble-input")) bubbleDraft = el.value; }
+  }
+  document.addEventListener("input", function (e) { if (e.target && e.target.classList && !e.isComposing) clampMemo(e.target); }, true);
+  document.addEventListener("compositionend", function (e) { if (e.target && e.target.classList) clampMemo(e.target); }, true);
   function parseEntry(raw) {
     raw = raw.trim().replace(/(\d),(?=\d{3}(\D|$))/g, "$1");
     if (!raw) return null;
@@ -2638,20 +2670,80 @@ function lgForcedDark(){ return false; } /* 그래프 색은 선택한 테마(�
     } else {
       const colorMap = {};
       state.items.forEach((i) => (colorMap[i.name] = i.color));
-      histEl.innerHTML = '<table class="lg-table"><colgroup><col class="col-date"><col class="col-item"><col class="col-type"><col class="col-amount"><col class="col-memo"></colgroup><thead><tr><th>날짜</th><th>항목</th><th>구분</th><th>금액</th><th>내용</th></tr></thead><tbody>' +
-        all.map((t) => {
+      const hfKinds = { date: (t) => t.date, item: (t) => t.item, type: (t) => (t.mid ? "이동" : t.type === "in" ? "입금" : t.type === "out" ? "출금" : "설정") };
+      const hfLab = { date: (v) => formatDateLabel(v) };
+      hfOpts = { all: all, kinds: hfKinds, lab: hfLab };
+      const shown = all.filter((t) => {
+        for (const k in hfKinds) if (hf[k] && hf[k].has(hfKinds[k](t))) return false;
+        const a = Math.abs(t.amount);
+        if (hf.min !== "" && a < Number(hf.min)) return false;
+        if (hf.max !== "" && a > Number(hf.max)) return false;
+        if (hf.memo) { const mm = (t.mid ? (t.memo ? t.memo + " " : "") + moveLabel(t) : t.memo) || ""; if (mm.toLowerCase().indexOf(hf.memo.toLowerCase()) < 0) return false; }
+        return true;
+      });
+      const hfOn = (k) => k === "amt" ? (hf.min !== "" || hf.max !== "") : k === "memo" ? !!hf.memo : !!(hf[k] && hf[k].size);
+      const hfAny = ["date", "item", "type", "amt", "memo"].some(hfOn);
+      const th = (k, label) => '<th data-hf="' + k + '"' + (hfOn(k) ? ' class="on"' : '') + '>' + label + '<i>' + (hfOn(k) ? '●' : '▼') + '</i></th>';
+      let hfInfo = "";
+      if (hfAny) {
+        const sIn = shown.filter((t) => t.type === "in").reduce((a, t) => a + t.amount, 0), sOut = shown.filter((t) => t.type === "out").reduce((a, t) => a + t.amount, 0);
+        hfInfo = '<div class="lg-hf-bar"><span>' + shown.length + '건' + (sIn ? ' · 입금 +' + sIn.toLocaleString() : '') + (sOut ? ' · 출금 -' + sOut.toLocaleString() : '') + '</span><button type="button" data-hfclear="1">해제</button></div>';
+      }
+      histEl.innerHTML = hfInfo + '<table class="lg-table"><colgroup><col class="col-date"><col class="col-item"><col class="col-type"><col class="col-amount"><col class="col-memo"></colgroup><thead><tr>' + th("date", "날짜") + th("item", "항목") + th("type", "구분") + th("amt", "금액") + th("memo", "내용") + '</tr></thead><tbody>' +
+        shown.map((t) => {
           const isPos = t.type === "adjust" ? t.amount >= 0 : t.type === "in";
           const typeLabel = t.type === "in" ? "입금" : t.type === "out" ? "출금" : "설정";
           return '<tr><td>' + formatDateLabel(t.date) + '</td>' +
             '<td><span class="lg-table-tag lg-tag-svg"><svg class="lg-tag-bg" aria-hidden="true">' + (function () { var id = "lgtg" + (++lgGN); return "<defs>" + lgGrad(id, dc(colorMap[t.item] || "#8A7C52")) + "</defs><rect width=\"100%\" height=\"100%\" rx=\"6\" fill=\"url(#" + id + ")\"/>"; })() + '</svg><span class="lg-tag-tx">' + esc(t.item) + '</span></span></td>' +
             '<td>' + (t.mid ? "이동" : typeLabel) + '</td>' +
             '<td class="lg-table-amount ' + (isPos ? "in" : "out") + '">' + (isPos ? "+" : "-") + formatWon(Math.abs(t.amount)) + '</td>' +
-            '<td class="lg-table-memo">' + esc(t.mid ? (t.memo ? t.memo + " · " : "") + moveLabel(t) : t.memo) + '</td></tr>';
-        }).join("") + '</tbody></table>';
+            '<td class="lg-table-memo"><div>' + esc(t.mid ? (t.memo ? t.memo + " · " : "") + moveLabel(t) : t.memo) + '</div></td></tr>';
+        }).join("") + '</tbody></table>' + (shown.length ? '' : '<div class="lg-empty">조건에 맞는 기록이 없어요.</div>');
+      hfBind(histEl);
     }
 
     attachEvents();
   }
+
+  /* 전체 내역 표: 엑셀처럼 열 머리를 눌러 거르기 */
+  var hf = { date: null, item: null, type: null, min: "", max: "", memo: "" }, hfOpts = null;
+  function hfClose() { var o = document.querySelector(".lg-hf-pop"); if (o) o.remove(); }
+  function hfReset() { hf = { date: null, item: null, type: null, min: "", max: "", memo: "" }; }
+  function hfBind(root) {
+    var clr = root.querySelector("[data-hfclear]"); if (clr) clr.onclick = function () { hfReset(); hfClose(); render(); };
+    root.querySelectorAll("th[data-hf]").forEach(function (th) {
+      th.onclick = function (e) { e.stopPropagation(); var open = document.querySelector(".lg-hf-pop"); var same = open && open.getAttribute("data-k") === th.getAttribute("data-hf"); hfClose(); if (!same) hfOpen(th); };
+    });
+  }
+  function hfOpen(th) {
+    var k = th.getAttribute("data-hf"), pop = document.createElement("div"); pop.className = "lg-hf-pop"; pop.setAttribute("data-k", k);
+    var html = "";
+    if (k === "amt") html = '<div>금액 (원)</div><input type="number" inputmode="numeric" id="hfMin" placeholder="이상" value="' + esc(hf.min) + '" /><input type="number" inputmode="numeric" id="hfMax" placeholder="이하" value="' + esc(hf.max) + '" />';
+    else if (k === "memo") html = '<div>내용에 포함된 글자</div><input type="text" id="hfMemo" placeholder="검색" value="' + esc(hf.memo) + '" />';
+    else {
+      var vals = [], seen = {}; hfOpts.all.forEach(function (t) { var v = hfOpts.kinds[k](t); if (!seen[v]) { seen[v] = 1; vals.push(v); } });
+      html = '<div class="hf-row" style="margin:0"><button type="button" class="hf-link" data-hfall="1">전체 선택</button><button type="button" class="hf-link" data-hfnone="1">모두 해제</button></div><div class="hf-list">' +
+        vals.map(function (v) { return '<label><input type="checkbox" value="' + esc(v) + '"' + (hf[k] && hf[k].has(v) ? "" : " checked") + ' /><span>' + esc(hfOpts.lab[k] ? hfOpts.lab[k](v) : v) + '</span></label>'; }).join("") + '</div>';
+    }
+    pop.innerHTML = html + '<div class="hf-row"><button type="button" class="hf-link" data-hfreset="1">초기화</button><button type="button" class="hf-ok" data-hfok="1">적용</button></div>';
+    document.body.appendChild(pop);
+    var r = th.getBoundingClientRect(), w = pop.offsetWidth, left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+    pop.style.left = left + "px"; pop.style.top = Math.min(r.bottom + 6, window.innerHeight - pop.offsetHeight - 8) + "px";
+    pop.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    pop.querySelectorAll("input[type=checkbox]");
+    var all1 = pop.querySelector("[data-hfall]"), none1 = pop.querySelector("[data-hfnone]");
+    if (all1) all1.onclick = function () { pop.querySelectorAll("input[type=checkbox]").forEach(function (c) { c.checked = true; }); };
+    if (none1) none1.onclick = function () { pop.querySelectorAll("input[type=checkbox]").forEach(function (c) { c.checked = false; }); };
+    pop.querySelector("[data-hfreset]").onclick = function () { if (k === "amt") { hf.min = ""; hf.max = ""; } else if (k === "memo") hf.memo = ""; else hf[k] = null; hfClose(); render(); };
+    pop.querySelector("[data-hfok]").onclick = function () {
+      if (k === "amt") { hf.min = pop.querySelector("#hfMin").value.trim(); hf.max = pop.querySelector("#hfMax").value.trim(); }
+      else if (k === "memo") hf.memo = pop.querySelector("#hfMemo").value.trim();
+      else { var hid = new Set(); pop.querySelectorAll("input[type=checkbox]").forEach(function (c) { if (!c.checked) hid.add(c.value); }); hf[k] = hid.size ? hid : null; }
+      hfClose(); render();
+    };
+    var f = pop.querySelector("input[type=text],input[type=number]"); if (f) f.focus();
+  }
+  document.addEventListener("pointerdown", function (e) { if (!e.target.closest || (!e.target.closest(".lg-hf-pop") && !e.target.closest("th[data-hf]"))) hfClose(); });
 
   function attachEvents() {
     applySelectionUI();
